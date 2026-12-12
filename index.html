@@ -112,6 +112,8 @@ h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.3px}
 .st.first .sl,.st.first .sr{color:var(--ink)}
 .unit{margin-top:7px;font-size:12px;font-weight:800;color:var(--muted)}
 .unit b{color:var(--ink);font-size:13px}
+.disc{color:var(--muted)}
+.disc b{color:var(--gold);font-size:13px}
 .flash{animation:fl .8s ease-out}
 @keyframes fl{0%{box-shadow:0 0 0 0 rgba(185,138,47,.0)}25%{box-shadow:0 0 0 4px rgba(185,138,47,.55)}100%{box-shadow:0 0 0 0 rgba(185,138,47,0)}}
 .foot{margin:14px 2px 0;font-size:10.5px;color:var(--muted);text-align:center;font-weight:700}
@@ -145,7 +147,7 @@ h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.3px}
       <div class="ib"><input id="qty" type="text" inputmode="decimal" autocomplete="off" aria-label="الكمية" /><span class="u">وحدة</span></div>
     </div>
     <div class="f">
-      <label class="lb" for="bonus"><span class="ar">وحدات البونص</span><span class="en">Bonus Units</span></label>
+      <label class="lb" for="bonus"><span class="ar">وحدات البونص</span><span class="en">Bonus Units · بضاعة مجانية</span></label>
       <div class="ib"><input id="bonus" type="text" inputmode="decimal" autocomplete="off" aria-label="وحدات البونص" /><span class="u">وحدة</span></div>
     </div>
     <div class="f">
@@ -191,6 +193,7 @@ h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.3px}
     <div class="net" id="net">0.00<small>ج.م</small></div>
     <div class="steps" id="steps"></div>
     <div class="unit" id="unit"></div>
+    <div class="unit disc" id="disc"></div>
   </div>
 
   <div class="foot">كل نسبة بتتحسب على اللي قبلها · الأسعار الرسمية <span id="ddate2">—</span></div>
@@ -220,6 +223,10 @@ function qtyText(n){
   var v = round2(nonNeg(n));
   return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
+function pctText(n){
+  var v = round2(isFinite(n) ? n : 0);
+  return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+}
 function clampPct(v){ return Math.min(nonNeg(toNumber(v)), 100); }
 function blank(){ return { qty:"", bonus:"", pd:"", price:"", vat:"", vatUnit:"%", inv:"", cash:"", tgt:"", name:"" }; }
 
@@ -227,9 +234,9 @@ function compute(o){
   o = o || {};
   var qty = nonNeg(toNumber(o.qty));
   var bonus = nonNeg(toNumber(o.bonus));
-  var units = qty + bonus;
+  var units = qty + bonus;              /* الوحدات اللي في اليد: المدفوعة + البونص */
   var price = nonNeg(toNumber(o.price));
-  var gross = units * price;
+  var gross = qty * price;              /* البونص بضاعة بدون قيمة: الإجمالي على الكمية المدفوعة بس */
 
   var pdP = clampPct(o.pd);
   var pdAmt = gross * pdP / 100;
@@ -258,7 +265,10 @@ function compute(o){
     invAmt: invAmt, a3: a3,
     cashP: cashP, cashAmt: cashAmt, a4: a4,
     tgtP: tgtP, tgtAmt: tgtAmt, net: net,
-    unitCost: units > 0 ? net / units : 0
+    unitCost: units > 0 ? net / units : 0,
+    bonusPct: units > 0 ? bonus / units * 100 : 0,          /* البونص كخصم إضافي */
+    publicValue: units * price,                             /* قيمة الوحدات بالسعر العام */
+    effDisc: (units * price) > 0 ? (1 - net / (units * price)) * 100 : 0   /* الخصم الفعلي الكلي */
   };
 }
 /*==ENGINE_END==*/
@@ -607,7 +617,7 @@ function compute(o){
 
     var out = [];
     if (t.gross > 0){
-      out.push(stepHTML("الإجمالي " + qtyText(t.units) + " × " + money(t.price), "=", "", t.gross, true));
+      out.push(stepHTML("الإجمالي " + qtyText(t.qty) + " × " + money(t.price), "=", "", t.gross, true));
       if (t.pdAmt > 0) out.push(stepHTML("خصم الصيدلي " + qtyText(t.pdP) + "%", t.pdAmt, "", t.a1, false));
       if (t.vatAmt > 0) out.push(stepHTML("الضريبة " + (t.vatUnit === "%" ? qtyText(t.vatV) + "%" : "مبلغ"), t.vatAmt, "plus", t.a2, false));
       if (t.invAmt > 0) out.push(stepHTML("خصم الفاتورة", t.invAmt, "", t.a3, false));
@@ -616,8 +626,15 @@ function compute(o){
     }
     $("#steps").innerHTML = out.join("");
 
-    $("#unit").innerHTML = (t.units > 0 && t.gross > 0)
-      ? "سعر الوحدة <b>" + money(t.unitCost) + "</b> ج.م · عدد الوحدات <b>" + qtyText(t.units) + "</b>"
+    var hasOut = t.units > 0 && t.gross > 0;
+    $("#unit").innerHTML = hasOut
+      ? "عدد الوحدات <b>" + qtyText(t.units) + "</b>" +
+        (t.bonus > 0 ? " (" + qtyText(t.qty) + " + " + qtyText(t.bonus) + " بونص)" : "") +
+        " · سعر الوحدة <b>" + money(t.unitCost) + "</b> ج.م"
+      : "";
+    $("#disc").innerHTML = hasOut
+      ? (t.bonus > 0 ? "البونص = خصم إضافي <b>" + pctText(t.bonusPct) + "%</b> · " : "") +
+        "الخصم الفعلي <b>" + pctText(t.effDisc) + "%</b>"
       : "";
   }
 
