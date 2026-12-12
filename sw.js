@@ -1,5 +1,5 @@
 /* كاش بسيط: التطبيق يفتح أوفلاين بعد أول زيارة، والتحديثات توصل لما يكون فيه نت */
-var CACHE = "pharma-invoice-v2";
+var CACHE = "pharma-invoice-v3";
 var ASSETS = [
   "./",
   "./index.html",
