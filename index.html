@@ -114,6 +114,10 @@ h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.3px}
 .unit b{color:var(--ink);font-size:13px}
 .disc{color:var(--muted)}
 .disc b{color:var(--gold);font-size:13px}
+.tot{font-size:13px;font-weight:900;margin-top:8px;color:var(--ink)}
+.tot b{color:var(--gold);font-size:15.5px}
+.tot .sm{font-weight:800;color:var(--muted);font-size:11.5px}
+.tot .sm b{color:var(--muted);font-size:12.5px}
 .flash{animation:fl .8s ease-out}
 @keyframes fl{0%{box-shadow:0 0 0 0 rgba(185,138,47,.0)}25%{box-shadow:0 0 0 4px rgba(185,138,47,.55)}100%{box-shadow:0 0 0 0 rgba(185,138,47,0)}}
 .foot{margin:14px 2px 0;font-size:10.5px;color:var(--muted);text-align:center;font-weight:700}
@@ -192,8 +196,9 @@ h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.3px}
     <div class="netlbl">الصافي <span class="en">Net</span></div>
     <div class="net" id="net">0.00<small>ج.م</small></div>
     <div class="steps" id="steps"></div>
-    <div class="unit" id="unit"></div>
+    <div class="tot" id="tot"></div>
     <div class="unit disc" id="disc"></div>
+    <div class="unit" id="unit"></div>
   </div>
 
   <div class="foot">كل نسبة بتتحسب على اللي قبلها · الأسعار الرسمية <span id="ddate2">—</span></div>
@@ -225,7 +230,7 @@ function qtyText(n){
 }
 function pctText(n){
   var v = round2(isFinite(n) ? n : 0);
-  return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function clampPct(v){ return Math.min(nonNeg(toNumber(v)), 100); }
 function blank(){ return { qty:"", bonus:"", pd:"", price:"", vat:"", vatUnit:"%", inv:"", cash:"", tgt:"", name:"" }; }
@@ -245,30 +250,39 @@ function compute(o){
   var vatUnit = o.vatUnit === "EGP" ? "EGP" : "%";
   var vatV = nonNeg(toNumber(o.vat));
   var vatAmt = vatUnit === "%" ? a1 * Math.min(vatV, 100) / 100 : vatV;
-  var a2 = a1 + vatAmt;
-
-  var invAmt = Math.min(nonNeg(toNumber(o.inv)), a2);
-  var a3 = a2 - invAmt;
 
   var cashP = clampPct(o.cash);
-  var cashAmt = a3 * cashP / 100;
-  var a4 = a3 - cashAmt;
-
   var tgtP = clampPct(o.tgt);
-  var tgtAmt = a4 * tgtP / 100;
-  var net = a4 - tgtAmt;
+
+  /* نفس سلسلة الخصومات مرة بالضريبة ومرة من غيرها:
+     اللي من غير ضريبة بتدّي إجمالي نسبة الخصم الحقيقية */
+  function chain(v){
+    var a2 = a1 + v;
+    var invAmt = Math.min(nonNeg(toNumber(o.inv)), a2);
+    var a3 = a2 - invAmt;
+    var cashAmt = a3 * cashP / 100;
+    var a4 = a3 - cashAmt;
+    var tgtAmt = a4 * tgtP / 100;
+    return { a2: a2, invAmt: invAmt, a3: a3, cashAmt: cashAmt, a4: a4, tgtAmt: tgtAmt, net: a4 - tgtAmt };
+  }
+  var w = chain(vatAmt);    /* بالضريبة */
+  var wo = chain(0);        /* من غير ضريبة */
+  var net = w.net;
 
   return {
     qty: qty, bonus: bonus, units: units, price: price, gross: gross,
     pdP: pdP, pdAmt: pdAmt, a1: a1,
-    vatUnit: vatUnit, vatV: vatV, vatAmt: vatAmt, a2: a2,
-    invAmt: invAmt, a3: a3,
-    cashP: cashP, cashAmt: cashAmt, a4: a4,
-    tgtP: tgtP, tgtAmt: tgtAmt, net: net,
+    vatUnit: vatUnit, vatV: vatV, vatAmt: vatAmt, a2: w.a2,
+    invAmt: w.invAmt, a3: w.a3,
+    cashP: cashP, cashAmt: w.cashAmt, a4: w.a4,
+    tgtP: tgtP, tgtAmt: w.tgtAmt, net: net,
+    aNoVat: wo.net,                                                     /* بعد كل الخصومات وقبل الضريبة */
+    publicValue: units * price,                                         /* قيمة كل الوحدات بسعر السعر العام */
+    /* إجمالي نسبة الخصم: البونص بيتحسب قيمة لأنه بيتباع، فالمقام كل الوحدات */
+    totDisc: (units * price) > 0 ? (1 - wo.net / (units * price)) * 100 : 0,
+    totDiscVat: (units * price) > 0 ? (1 - net / (units * price)) * 100 : 0,
     unitCost: units > 0 ? net / units : 0,
-    bonusPct: units > 0 ? bonus / units * 100 : 0,          /* البونص كخصم إضافي */
-    publicValue: units * price,                             /* قيمة الوحدات بالسعر العام */
-    effDisc: (units * price) > 0 ? (1 - net / (units * price)) * 100 : 0   /* الخصم الفعلي الكلي */
+    bonusPct: units > 0 ? bonus / units * 100 : 0           /* البونص كخصم إضافي */
   };
 }
 /*==ENGINE_END==*/
@@ -632,10 +646,14 @@ function compute(o){
         (t.bonus > 0 ? " (" + qtyText(t.qty) + " + " + qtyText(t.bonus) + " بونص)" : "") +
         " · سعر الوحدة <b>" + money(t.unitCost) + "</b> ج.م"
       : "";
-    $("#disc").innerHTML = hasOut
-      ? (t.bonus > 0 ? "البونص = خصم إضافي <b>" + pctText(t.bonusPct) + "%</b> · " : "") +
-        "الخصم الفعلي <b>" + pctText(t.effDisc) + "%</b>"
+    $("#disc").innerHTML = hasOut && t.bonus > 0
+      ? "البونص = خصم إضافي <b>" + pctText(t.bonusPct) + "%</b>"
       : "";
+    var tot = hasOut ? "إجمالي نسبة الخصم <b>" + pctText(t.totDisc) + "%</b>" : "";
+    if (hasOut && t.vatAmt > 0){
+      tot += ' <span class="sm">· شامل الضريبة <b>' + pctText(t.totDiscVat) + "%</b></span>";
+    }
+    $("#tot").innerHTML = tot;
   }
 
   /* ---------- البحث ---------- */
