@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>حاسبة فاتورة الأدوية</title>
+<meta name="description" content="حاسبة فاتورة أدوية تعمل أوفلاين: خصم الصيدلي، البونص، خصم الفاتورة والنقدي والتارجت، والضريبة." />
+<meta name="theme-color" content="#1e3358" />
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="فاتورة أدوية" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%231e3358%27%2F%3E%3Crect%20x%3D%2720%27%20y%3D%2716%27%20width%3D%2724%27%20height%3D%2732%27%20rx%3D%2712%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.92%27%2F%3E%3Crect%20x%3D%2720%27%20y%3D%2727%27%20width%3D%2724%27%20height%3D%2710%27%20fill%3D%27%231e3358%27%2F%3E%3C%2Fsvg%3E" />
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --bg:#f7f2e8; --card:#fffdf8; --ink:#12233d; --muted:#7a7466; --line:#e7dfd1;
+  --brand:#1e3358; --brand-ink:#1e3358; --brand-soft:#f1eade; --brand-line:#e3d8c5;
+  --gold:#b98a2f; --good:#1e6b46; --warn:#9a6b1f; --danger:#a8342a; --danger-soft:#f9eae7;
+  --r:16px; --sh:0 1px 2px rgba(18,35,61,.05), 0 8px 20px -16px rgba(18,35,61,.3);
+  --tap:46px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#12151b; --card:#191d24; --ink:#eae4d8; --muted:#a09a8c; --line:#2a2f38;
+    --brand:#22355c; --brand-ink:#e9d9b3; --brand-soft:#1d2330; --brand-line:#2e3a4d;
+    --gold:#c99b45; --good:#6ee7a0; --warn:#e6b455; --danger:#f87171; --danger-soft:#3a1a17;
+    --sh:0 1px 2px rgba(0,0,0,.5), 0 8px 20px -16px rgba(0,0,0,.8);
+  }
+}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:820px;margin:0 auto;padding:8px 12px calc(104px + env(safe-area-inset-bottom))}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:10px;padding:10px 2px 14px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--brand);display:grid;place-items:center;flex:0 0 auto}
+.logo svg{width:22px;height:22px}
+.top h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.2px}.top h1{position:relative;padding-bottom:6px}
+.top h1::after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:34px;height:3px;border-radius:2px;background:var(--gold)}
+.top p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+.saved{margin-inline-start:auto;font-size:11.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.sec-head{display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+.sec-head h2{margin:0;font-size:15px;font-weight:800}
+.sec-head .count{font-size:12px;color:var(--muted);background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding:2px 9px;font-weight:700}
+.hint{font-size:12.5px;color:var(--muted);margin:-4px 2px 10px;line-height:1.45}
+
+/* ---------- fields ---------- */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lbl{font-size:12.5px;font-weight:700;color:var(--muted)}
+input[type=text],input[type=number],input[type=search],select{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);
+  border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;min-height:var(--tap);
+  appearance:none;-webkit-appearance:none;
+}
+input[type=number]{text-align:center;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--muted);opacity:.75}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+input[type=text]{text-align:start}
+select{background-image:none;cursor:pointer}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:620px){.grid4{grid-template-columns:repeat(4,1fr)}}
+
+/* segmented % / egp */
+.combo{display:flex;gap:6px;align-items:stretch}
+.combo input{flex:1 1 auto;min-width:0}
+.seg{display:inline-flex;background:var(--brand-soft);border-radius:11px;padding:3px;gap:2px;flex:0 0 auto}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:800;padding:0 9px;min-width:40px;border-radius:9px;cursor:pointer;min-height:38px}
+.seg button.on{background:var(--card);color:var(--brand-ink);box-shadow:0 1px 2px rgba(15,23,42,.16)}
+
+/* ---------- item card ---------- */
+.item{padding:12px 12px 10px}
+.item-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.idx{width:26px;height:26px;flex:0 0 auto;border-radius:9px;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;font-size:12.5px;font-weight:800}
+.item-head input[type=text]{flex:1 1 auto;min-width:0;font-weight:700}
+.icon-btn{width:38px;height:38px;flex:0 0 auto;border-radius:11px;border:1.5px solid var(--line);background:transparent;color:var(--danger);font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.icon-btn:active{background:var(--danger-soft)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+@media (min-width:520px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stats div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.stats span{font-size:11.5px;color:var(--muted);font-weight:600}
+.stats b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats b.pos{color:var(--good)}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:inherit;font-size:16px;font-weight:800;border-radius:13px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);padding:12px 16px;min-height:var(--tap);cursor:pointer;width:100%;
+}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:active{filter:brightness(.94)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:var(--line)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- summary ---------- */
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media (min-width:620px){.sum-grid{grid-template-columns:repeat(4,1fr)}}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:2px}
+.sum .k{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:0}
+.sum .v{font-size:23px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.4px;color:var(--ink)}
+.sum .u{font-size:11.5px;font-weight:700;color:var(--muted)}
+.sum.hi{background:var(--brand);border-color:var(--brand)}
+.sum.hi .k{color:var(--gold);opacity:1}.sum.hi .u{color:#fff;opacity:.85}
+.sum.hi .v{color:#fff}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--muted);font-weight:600;flex:1 1 auto;min-width:0}
+.row .v{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;align-items:baseline;gap:6px}
+.row.tot{border-top:2px solid var(--line);border-bottom:0;margin-top:4px;padding-top:11px;font-size:15.5px}
+.row.tot .k{color:var(--ink);font-weight:800}
+.row.tot .v{color:var(--brand-ink);font-size:17px}
+.row .v .sub{font-size:12px;color:var(--muted);font-weight:700;margin-inline-start:6px}
+.row.minus .v{color:var(--warn)}
+.row.pos .v{color:var(--good)}
+
+/* ---------- misc ---------- */
+details.card{padding:0}
+details.card>summary{cursor:pointer;padding:14px;font-weight:800;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";margin-inline-start:auto;color:var(--muted);font-size:13px}
+details[open].card>summary{border-bottom:1px solid var(--line)}
+.details-body{padding:14px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.6;margin:0}
+.empty{text-align:center;padding:18px 8px;color:var(--muted);font-size:14px}
+.banner{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin-bottom:12px;display:none}
+.banner.show{display:block}
+
+/* ---------- بحث قائمة الأسعار ---------- */
+.search-card{padding:12px}
+.search-box{position:relative}
+.search-box input{padding-inline-start:40px}
+.search-box .ico{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none;line-height:1}
+.results{display:flex;flex-direction:column;min-width:0;gap:6px;margin-top:10px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.results:empty{display:none;margin:0}
+.dres{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px;width:100%;min-width:0;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,background .15s}
+.dres:active{background:var(--brand-soft)}
+.dres.added{border-color:var(--good);background:var(--brand-soft)}
+.dres .dmain{min-width:0;display:block;overflow:hidden}
+.dres .dname{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14.5px;line-height:1.35}
+.dres .dname .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.otc{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.5px;color:var(--good);border:1px solid currentColor;border-radius:5px;padding:0 4px;line-height:1.6}
+.dres .ding{display:block;min-width:0;font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dres .dmeta{display:block;min-width:0;font-size:11px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dres .dprice{display:flex;flex-direction:column;align-items:flex-end;text-align:end;justify-self:end}
+.dres .dprice b{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.25}
+.dres .dprice .cur{font-size:9.5px;font-weight:700;color:var(--muted)}
+.dres .dprice small{font-size:9.5px;color:var(--muted);line-height:1.35;max-width:112px;margin-top:2px}
+.res-more,.res-empty{font-size:12px;color:var(--muted);text-align:center;padding:7px 0}
+
+/* bottom bar */
+.bottombar{position:fixed;inset-inline:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+.bottombar-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bb-total{display:flex;flex-direction:column;line-height:1.2;flex:0 0 auto}
+.bb-total span{font-size:11px;color:var(--muted);font-weight:700}
+.bb-total b{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--brand-ink)}
+.bottombar .btn{width:auto;flex:1 1 auto}
+
+/* ---------- ورقة الطباعة ---------- */
+.print-sheet{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,.bottombar{display:none!important}
+  .print-sheet{display:block;color:#000;font-size:11.5px}
+  .ps-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}
+  .ps-title{font-size:16px;font-weight:800}
+  .ps-date{font-size:10.5px;color:#444}
+  .ps-table{width:100%;border-collapse:collapse;margin-bottom:10px}
+  .ps-table th,.ps-table td{padding:4px 5px;border-bottom:1px solid #ccc;text-align:right;vertical-align:top}
+  .ps-table th{background:#f1f1f1;font-size:10.5px;font-weight:800}
+  .ps-table td.nm{font-weight:700}
+  .ps-table tr{break-inside:avoid}
+  .ps-sum{display:flex;flex-wrap:wrap;gap:4px 18px;border-top:2px solid #111;padding-top:8px}
+  .ps-sum div{display:flex;gap:8px;min-width:46%}
+  .ps-sum span{color:#444}
+  .ps-sum b{font-variant-numeric:tabular-nums}
+  .ps-sum .big{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="6.5" y="3" width="11" height="18" rx="5.5" fill="#fff" opacity=".95"/><rect x="6.5" y="9.2" width="11" height="4.4" fill="#1e3358"/></svg>
+    </div>
+    <div>
+      <h1>حاسبة فاتورة الأدوية</h1>
+      <p>شغالة أوفلاين · البيانات محفوظة على جهازك</p>
+    </div>
+    <div class="saved" id="saved-pill">تم الحفظ</div>
+  </div>
+
+  <div class="banner" id="storage-banner">المتصفح ده مش بيسمح بالتخزين، فالفواتير مش هتتحفظ بعد القفل. افتح الملف من Chrome أو من لينك https.</div>
+
+  <!-- ====== خصومات الفاتورة ====== -->
+  <section class="card" id="inv-card">
+    <div class="sec-head"><h2>خصومات الفاتورة</h2></div>
+    <div class="grid4">
+      <div class="field">
+        <span class="lbl">خصم الفاتورة</span>
+        <span class="combo">
+          <input id="inv-invoice" type="number" inputmode="decimal" min="0" step="any" value="0" aria-label="خصم الفاتورة" />
+          <span class="seg" data-for="inv-invoice"><button type="button" data-mode="pct" class="on">%</button><button type="button" data-mode="egp">ج.م</button></span>
+        </span>
+      </div>
+      <div class="field">
+        <span class="lbl">خصم النقدي</span>
+        <span class="combo">
+          <input id="inv-cash" type="number" inputmode="decimal" min="0" step="any" value="0" aria-label="خصم النقدي" />
+          <span class="seg" data-for="inv-cash"><button type="button" data-mode="pct" class="on">%</button><button type="button" data-mode="egp">ج.م</button></span>
+        </span>
+      </div>
+      <div class="field">
+        <span class="lbl">خصم التارجت</span>
+        <span class="combo">
+          <input id="inv-target" type="number" inputmode="decimal" min="0" step="any" value="0" aria-label="خصم التارجت" />
+          <span class="seg" data-for="inv-target"><button type="button" data-mode="pct" class="on">%</button><button type="button" data-mode="egp">ج.م</button></span>
+        </span>
+      </div>
+      <div class="field">
+        <span class="lbl">الضريبة</span>
+        <select id="inv-vat" aria-label="الضريبة">
+          <option value="off">غير مفعّلة</option>
+          <option value="add">١٤٪ تُضاف</option>
+          <option value="incl">١٤٪ داخل السعر</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="field">
+        <span class="lbl">طريقة الخصومات</span>
+        <select id="inv-stack" aria-label="طريقة الخصومات">
+          <option value="seq">متتابعة</option>
+          <option value="add">مجمّعة</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="lbl">نسبة الضريبة %</span>
+        <input id="inv-vatrate" type="number" inputmode="decimal" min="0" step="any" value="14" aria-label="نسبة الضريبة" />
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">«متتابعة» (الافتراضي): خصم الفاتورة الأول، بعده النقدي، بعده التارجت، وكل خصم بيتحسب على الباقي بعد اللي قبله. «مجمّعة»: النسب تتجمع مع بعض على تكلفة ما بعد خصم الصيدلي وتتطبق مرة واحدة. و«١٤٪ تُضاف» يعني الضريبة بتتزود على الصافي، و«داخل السعر» يعني محسوبة جوّه سعر الجمهور.</p>
+  </section>
+
+  <!-- ====== الأصناف ====== -->
+  <div class="sec-head">
+    <h2>الأصناف</h2>
+    <span class="count" id="items-count">0</span>
+  </div>
+  <section class="card search-card" id="search-card">
+    <div class="search-box">
+      <span class="ico" aria-hidden="true">⌕</span>
+      <input id="drug-search" type="search" placeholder="ابحث باسم الصنف أو المادة الفعالة" autocomplete="off" spellcheck="false" aria-label="بحث في قائمة الأسعار" />
+    </div>
+    <p class="hint" id="search-hint" style="margin:8px 2px 0">اكتب حرفين على الأقل من اسم الصنف أو المادة الفعالة، ودوس على النتيجة تتضاف للفاتورة بسعرها الرسمي.</p>
+    <div class="results" id="drug-results"></div>
+  </section>
+
+
+  <div class="card" id="ph-default-card" style="padding:12px">
+    <div class="grid2">
+      <div class="field">
+        <span class="lbl">خصم الصيدلي الافتراضي للأصناف الجديدة</span>
+        <span class="combo">
+          <input id="default-disc" type="number" inputmode="decimal" min="0" step="any" value="0" aria-label="خصم الصيدلي الافتراضي" />
+          <span class="seg" style="pointer-events:none;opacity:.9"><button type="button" class="on">%</button></span>
+        </span>
+      </div>
+      <div class="field" style="justify-content:flex-end">
+        <button class="btn ghost" type="button" id="apply-all-btn">طبّق على كل الأصناف</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="items" style="margin-bottom:14px"></div>
+
+  <!-- ====== الملخص ====== -->
+  <div class="sec-head"><h2>ملخص الفاتورة</h2></div>
+  <section class="card">
+    <div class="sum-grid">
+      <div class="sum">
+        <span class="k">إجمالي الجمهور</span>
+        <span class="v" id="s-public">0.00</span>
+        <span class="u">ج.م</span>
+      </div>
+      <div class="sum">
+        <span class="k">إجمالي التكلفة</span>
+        <span class="v" id="s-cost">0.00</span>
+        <span class="u">ج.م · بعد كل الخصومات</span>
+      </div>
+      <div class="sum">
+        <span class="k">إجمالي الربح</span>
+        <span class="v" id="s-profit">0.00</span>
+        <span class="u" id="s-profit-pct">0%</span>
+      </div>
+      <div class="sum hi">
+        <span class="k">المطلوب دفعه</span>
+        <span class="v" id="s-payable">0.00</span>
+        <span class="u" id="s-payable-note">ج.م</span>
+      </div>
+    </div>
+
+    <div class="rows" id="breakdown">
+      <div class="row"><span class="k">إجمالي الجمهور</span><span class="v" id="r-public">0.00</span></div>
+      <div class="row minus"><span class="k">خصم الصيدلي <span id="r-ph-pct"></span></span><span class="v" id="r-ph">0.00</span></div>
+      <div class="row"><span class="k">تكلفة بعد خصم الصيدلي</span><span class="v" id="r-after-ph">0.00</span></div>
+      <div class="row minus"><span class="k">خصم الفاتورة</span><span class="v" id="r-inv">0.00</span></div>
+      <div class="row minus"><span class="k">خصم النقدي</span><span class="v" id="r-cash">0.00</span></div>
+      <div class="row minus"><span class="k">خصم التارجت</span><span class="v" id="r-target">0.00</span></div>
+      <div class="row"><span class="k">صافي الخصم كله</span><span class="v"><span id="r-totaldisc">0.00</span><span class="sub" id="r-totaldisc-pct">0%</span></span></div>
+      <div class="row tot"><span class="k">صافي بعد كل الخصومات</span><span class="v" id="r-net">0.00</span></div>
+      <div class="row" id="r-vat-row"><span class="k">الضريبة</span><span class="v"><span id="r-vat">0.00</span><span class="sub" id="r-vat-note"></span></span></div>
+      <div class="row pos"><span class="k">ربح الصيدلي</span><span class="v"><span id="r-profit">0.00</span><span class="sub" id="r-profit-pct">0%</span></span></div>
+    </div>
+
+    <div class="rows" style="margin-top:10px;border-top:1px solid var(--line);padding-top:6px">
+      <div class="row"><span class="k">عدد الأصناف</span><span class="v" id="r-count">0</span></div>
+      <div class="row"><span class="k">إجمالي الوحدات (مع البونص)</span><span class="v" id="r-units">0</span></div>
+      <div class="row"><span class="k">البونص (وحدات مجانية)</span><span class="v" id="r-bonus-units">0</span></div>
+      <div class="row"><span class="k">قيمة البونص بسعر التكلفة</span><span class="v" id="r-bonus-cost">0.00</span></div>
+      <div class="row"><span class="k">قيمة البونص بسعر الجمهور</span><span class="v" id="r-bonus-public">0.00</span></div>
+    </div>
+  </section>
+
+  <!-- ====== قائمة الأسعار (مكان فاضي) ====== -->
+  <section class="card" id="pricelist">
+    <div class="sec-head"><h2>قائمة الأسعار</h2><span class="count">قريبًا</span></div>
+    <p class="note">الأسعار اللي في البحث مضمّنة جوّه الملف نفسه من ملف CSV اتسحب بتاريخ 12/12/2026 (400 صنف)، فبتشتغل أوفلاين ومفيش أي طلب نت. ولما يبقى عندك ملف محدّث بنفس الأعمدة دي:
+      <span style="display:block;margin-top:6px;font-family:ui-monospace,monospace;font-size:11px;line-height:1.7;direction:ltr;text-align:left">#, الفئة العلاجية, الاسم التجاري, المادة الفعالة, الشركة, السعر الرسمي (جنيه), العبوة, الشكل الدوائي, OTC, رقم التسجيل EDA</span>
+      هتقدر تستورده من هنا ويستبدل القائمة كلها بتاريخ جديد. الزرار لسه مقفول في النسخة دي.</p>
+    <button class="btn" type="button" disabled style="margin-top:10px">استيراد قائمة أسعار محدثة (قريبًا)</button>
+  </section>
+
+  <!-- ====== خيارات ====== -->
+  <details class="card" id="tools">
+    <summary>خيارات ونسخة احتياطية</summary>
+    <div class="details-body">
+      <div class="btn-row">
+        <button class="btn" type="button" id="export-btn">تصدير نسخة</button>
+        <button class="btn" type="button" id="import-btn">استيراد نسخة</button>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn" type="button" id="print-btn">طباعة / PDF</button>
+        <button class="btn danger" type="button" id="reset-btn">تصفير الفاتورة</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json,.json" style="display:none" />
+      <p class="note" style="margin-top:12px">البيانات بتتحفظ تلقائيًا على جهازك. لو مسحت بيانات المتصفح أو غيّرت الموبايل، استخدم «تصدير نسخة» واحفظ الملف.</p>
+    </div>
+  </details>
+
+</div>
+
+<div class="print-sheet" id="print-sheet" aria-hidden="true">
+  <div class="ps-head">
+    <div class="ps-title">فاتورة أدوية</div>
+    <div class="ps-date" id="ps-date"></div>
+  </div>
+  <table class="ps-table">
+    <thead>
+      <tr>
+        <th>#</th><th>الصنف</th><th>الكمية</th><th>سعر الجمهور</th><th>خصم الصيدلي</th>
+        <th>إجمالي الصنف</th><th>تكلفة الوحدة</th><th>إجمالي التكلفة</th><th>بونص</th>
+      </tr>
+    </thead>
+    <tbody id="ps-tbody"></tbody>
+  </table>
+  <div class="ps-sum" id="ps-sum"></div>
+</div>
+
+<div class="bottombar">
+  <div class="bottombar-in">
+    <div class="bb-total"><span>المطلوب دفعه</span><b id="bb-total">0.00</b></div>
+    <button class="btn primary" type="button" id="bb-add">+ إضافة صنف</button>
+  </div>
+</div>
+
+<script id="drug-data" type="application/json">{"date":"2026-12-12","rows":[["AMADOL 100 SR","TRAMADOL 100.000 mg ;","ADWIA","30.00","1 Strip/ 10 Tablet ;","SUSTAINED RELEASE TABLET",0,"20405","Analgesics"],["AEROCEF","CEFIXIME 100.000 mg ;","Riva Pharma","85.00","1 Bottle/ 100 ml ;","Powder for Oral Suspension",0,"28566","Antibiotics"],["Betaclotri","BETAMETHASONE 0.5 mg/gm ; CLOTRIMAZOLE 10 mg/gm ;","Medical Union Pharmaceuticals (MUP)","20.00","1 Tube/ 15 Gm ;","Topical Cream",0,"24504","Antifungals"],["Aerius*","DESLORATADINE 5 mg ;","N.V.organon,Kloosterstraat 6,5349 AB Oss","59.00","1 Blister/ 10 Tablet ;","Film Coated Tablets",0,"23712","Antihistamines"],["ACYCLOVIR","acyclovir 3.000 % ;","Misr Company for Pharmaceuticals","17.00","1 Tube/ 5 Gm ;","Eye Ointment",0,"17580","Antivirals"],["CIPRALEX","ESCITALOPRAM 10 mg ;","H. Lundbeck A/S, Ottiliavej 9, 2500 Valby","196.00","1 Strip/ 14 Tablet ;","Film Coated Tablets",0,"22909","CNS"],["ATORSTAT","ATORVASTATIN 10.000 mg ;","DELTA PHARMA CO.A.R.E.","28.00","1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"21067","Cardio"],["Betnovate","BETAMETHASONE 0.1 gm ;","GLAXO WELLCOME UK LIMITED-UNITED KINGDOM","21.00","1 Tube/ 15 Gm ;","Topical Cream",0,"20298","Derma"],["ACTOS 30mg","PIOGLITAZONE 30.000 mg ;","TAKEDA PHARMACEUTICAL COMPANY LIMITED-JAPAN","372.00","1 Pack/ 30 Tablet ;","Tablets",0,"25581","Diabetes"],["ALPHINTERN","TRYPSIN 5.000 u katal ; Alphachemotrypsin 14.000 u katal ;","amoun pharmaceuticals","29.00","1 Strip/ 10 Tablet ;","Enteric Coated Tablet",0,"23670","GI"],["Femoston® 2/10 mg","DYDROGESTERONE 10.000000 mg ; ESTRADIOL 2.000000 mg ;","Abbott B.V.,Wegalaan 9,2132 JD Hoofddorp","275.00","1 Pack/ 1 Blister/ 28 Tablet ;","Film Coated Tablets",0,"37248","Hormones"],["Vigamox®","MOXIFLOXACIN 5 mg ;","Novartis Manufacturing NV-Rijksweg 14,2870 Puurs Sint Amands","128.00","1 dropper bottle/ 5 ml ;","sterile ophthalmic solution",0,"24799","Ophthalmic"],["Feldene","PIROXICAM 5 mg ;","Pfizer Inc.,235 East 42nd Street, New York 10017","15.00","1 Pack/ 1 Tube/ 15 Gm ;","Topical Gel",0,"22414","Others"],["Atrovent 250 mcg / 2 ml Unit Dose Vials","IPRATROPIUM BROMIDE 261 mcg ; IPRATROPIUM BROMIDE 250 mcg ;","Boehringer Ingelheim Pharma GmbH &amp;Co.KG, Binger strasse 173, 55216 Ingelheim am Rhein","311.00","1 Pack/ 2 Strip/ 10 Single Dose Units/ 2 ml ;","Inhalation Solution",0,"19530","Respiratory"],["Acetawest","PARACETAMOL 650 mg ;","Western Pharmaceutical Industries","14.00","1 Strip/ 10 Tablet ;","Extended Release Tablet",0,"38064","Analgesics"],["AMBRODOXY","DOXYCYCLINE 115.400 mg ; Ambroxol HCl 75.000 mg ;","ADWIA","19.00","1 Strip/ 10 Capsules ;","Hard gelatin capsules containing Modified Release pellets",0,"21830","Antibiotics"],["Betaclotri Plus","BETAMETHASONE 0.5 mg ; GENTAMICIN 1 mg ; CLOTRIMAZOLE 10 mg ;","Medical Union Pharmaceuticals (MUP)","24.00","1 Tube/ 15 Gm ;","Topical Cream",0,"33781","Antifungals"],["CETIRIZINE","Cetirizine dihydrochloride 1 gm ;","pharaonia pharmaceuticals (pharo pharma)","29.00","1 dropper bottle/ 15 ml ;","Oral Drops",1,"26150","Antihistamines"],["Aciglotir 200 mg","acyclovir 200 mg ;","GLOBAL PHARMACEUTICAL INDUSTRIES","25.00","1 Strip/ 10 Tablet ;","Tablets",0,"36589","Antivirals"],["Depakine®","SODIUM VALPROATE 200 mg ;","Unither Liquid Manufacturing, 1-3, ALLEE de la Neste, 31770 Colomiers","47.00","1 Bottle/ 40 ml ;","Oral Solution",0,"23187","CNS"],["CARVEDILOL","CARVEDILOL 25.000 mg ;","SAJA Pharmaceuticals","42.00","1 Pack/ 3 Strip/ 10 Tablet ;","Tablets",0,"23061","Cardio"],["DERMOVATE","Clobetasol-17-Propionate 0.5375 mg ;","Glaxo Wellcome UK Limited&#160;-GSK Medicines Research Centre, Gunnels Wood Road Stevenage, Hertfordshire, SG1 2NY","44.00","1 Tube/ 25 Gm ;","Topical Ointment",0,"24513","Derma"],["Amaryl 4mg","GLIMEPIRIDE 4 mg ;","Sanofi Aventis-Deutschland GmbH Bruningstrasse 50 -D-65926 Frankfurt am Main","36.00","1 Strip/ 10 Tablet ;","Tablets",0,"25278","Diabetes"],["Antinal","NIFUROXAZIDE 220 mg ;","amoun pharmaceuticals","24.00","1 Pack/ 1 Bottle/ 60 ml ;","Oral Suspension",0,"24690","GI"],["Microgynon 150 mcg/30mcg","LEVONORGESTREL 0.15 mg ; ETHINYL ESTRADIOL 0.03 mg ;","jenapharm GMBH&amp;CO.KG-GERMANY","29.00","1 Pack/ 21 Tablet ;","Coated Tablet",0,"33122","Hormones"],["Xalatan™","LATANOPROST 50 mcg ;","Viatris GX, Terhulpsesteenweg 6A, B-1560 Hoeilaart","228.00","1 dropper bottle/ 2.5 ml ;","Eye Drops,Solution",0,"20600","Ophthalmic"],["LACTULOSE HEK","LACTULOSE 3.35 gm ;","Fresenius Kabi Austria GmbH,Hafnerstrabe.368055 Graz","83.00","1 Bottle/ 120 ml ;","Oral Syrup",1,"15571","Others"],["Flixonase","Fluticasone Propionate 0.050 mg ;","GlaxoSmithKline S.A.– Severo Ochoa, 2 28760 Tres Cantos (Madrid)","133.00","1 Pack/ 120 Metered dose ;","Nasal Spray",1,"141","Respiratory"],["Amadol","TRAMADOL HCL 50 mg ;","ADWIA","23.00","1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"20195","Analgesics"],["AUGMENTIN","AMOXICILLIN 125 mg/5ml ; CLAVULANIC ACID 31.25 mg/5ml ;","BEECHAM - ENGLAND","99.00","1 Pack/ 1 Bottle/ 80 ml ;","Powder for Oral Suspension",0,"17489","Antibiotics"],["Betapronate plus","BETAMETHASONE 0.5 mg ; CLOTRIMAZOLE 10 mg ;","Medizen Pharmaceutical Industries","28.00","1 Tube/ 30 Gm ;","Topical Cream",0,"30611","Antifungals"],["Claritine","LORATADINE 5 mg ;","Bayer Healthcare LLC, 100 Bayer Boulevard, P.O. Box 915, Whippany, NJ, 07981 United States of America","34.00","1 Strip/ 10 Tablet ;","Chewable Tablets",1,"37790","Antihistamines"],["Aciglotir 250 mg","acyclovir 250 mg ;","GLOBAL PHARMACEUTICAL INDUSTRIES","106.00","1 Vial ;","Lyophilized Powder for Reconstitution for I.V Infusion",0,"36776","Antivirals"],["Dogmatil®","SULPIRIDE 50 mg ;","Sanofi-Egypt","27.00","1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"20639","CNS"],["Capoten 25 mg","CAPTOPRIL 25 mg ;","Smithkline Beecham Egypt","16.00","1 Strip/ 10 Tablet ;","Tablets",0,"24897","Cardio"],["ELOCON","MOMETASONE FUROATE 1.000 mg/gm ;","MERCK SHARP &amp; DOHME - SWITZERLAND","32.50","1 Pack/ 1 Tube/ 20 Gm ;","Topical Ointment",0,"17156","Derma"],["Daonil®","Glibenclamide 5 mg ;","Sanofi Aventis France, 82 Avenue Raspail 94250 Gentilly","11.00","1 Box/ 3 Blister/ 10 Tablet ;","Tablets",0,"19987","Diabetes"],["BUSCOPAN","hyoscine butylbromide 20 mg ;","A.Nattermann&amp;Cie.Gmbh Bruningstrasse 50 65929 Frankfurt am Main Federal Republic of Germany","11.00","1 Ampoule/ 1 ml ;","Solution For I.M., S.C. or Slow IV injection",1,"24130","GI"],["PROGESTERONE 400","PROGESTERONE 400.000 mg ;","Kahira Pharmaceuticals and Chemical Industries","169.00","1 Pack/ 3 Strip/ 5 Pessary ;","rectal or vaginal pessaries",0,"26022","Hormones"],["Nystatin","NYSTATIN 100000 I.U. ;","Egyptian International Pharmaceutical Industries Company (EIPICO)","30.00","1 Box/ 1 Bottle/ 30 ml ;","Oral Suspension",0,"21711","Others"],["Flixotide 50 mcg","Fluticasone Propionate 50 mcg ;","Glaxo Wellcome Production-Zone lndustrielle No.2, 23 Rue La Voisier, 27000 EVREUX","143.00","1 Pack/ 120 Dose ;","Suspension for inhalation in pressurized can",0,"22772","Respiratory"],["Arcoxia","ETORICOXIB 90.000 mg ;","N.V.organon,Kloosterstraat 6,5349 AB Oss","43.50","1 Blister/ 7 Tablet ;","Film Coated Tablets",0,"31100","Analgesics"],["AUGMENTIN 625","AMOXICILLIN 500.000 mg ; CLAVULANIC ACID 125.000 mg ;","BEECHAM - ENGLAND","117.00","1 Pack/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"24980","Antibiotics"],["Canesten","CLOTRIMAZOLE 10 mg ;","Bayer (Schweiz) AG, Uetlibergstrasse 132 8045 Zurich","29.00","1 Pack/ 1 Tube/ 20 Gm ;","Topical Cream",0,"18862","Antifungals"],["LORATADINE","LORATADINE 0.060 gm/60ml ;","Misr Company for Pharmaceuticals","23.50","1 Pack/ 1 Bottle/ 60 ml ;","Oral Suspension",1,"21086","Antihistamines"],["Aciglotir 400 mg","acyclovir 400 mg ;","GLOBAL PHARMACEUTICAL INDUSTRIES","40.00","1 Strip/ 10 Tablet ;","Tablets",0,"36590","Antivirals"],["Haldol decanoas","HALOPERIDOL 50.000 mg ;","Janssen -Cilag N.V.,Antwerpseweg 15-17,B-2340 Beerse","57.00","1 Ampoule/ 1 ml ;","Solution for I.M Injection",0,"22670","CNS"],["Concor® 5mg","BISOPROLOL FUMARATE 5 mg ;","Merck Healthcare Germany GmbH Waldstrasse 3 64331 Weiterstadt","24.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"23899","Cardio"],["Fucidin","FUSIDIC ACID 20 mg ;","Leo Pharma A/S, Industriparken 55 DK-2750 ballerup","56.00","1 Tube/ 15 Gm ;","Topical Cream",0,"23783","Derma"],["Diamicron 60 MR","GLICLAZIDE 60 mg ;","Les Laboratoires Servier, 50 Rue Carnot-92284 Suresnes Cedex","156.00","1 Pack/ 3 blisters/ 10 Tablet ;","Modified release scored tablets",0,"32519","Diabetes"],["Badomeprazole 40mg","ESOMEPRAZOLE 40 mg ;","Badr pharma for pharmaceutical industries","45.00","1 Bottle/ 14 Capsules ;","delayed release hard gelatin capsule",0,"37353","GI"],["YASMIN","ETHINYL ESTRADIOL 0.030 mg ; DROSPIRENONE 3.000 mg ;","Jenapharm GmbH and Co. KG – Otto-Schott – Strasse 15-07745 Jena","205.00","1 Pack/ 1 Strip/ 21 Tablet ;","Film Coated Tablets",0,"22642","Hormones"],["Reparil","AESCIN 40 mg ;","Cooper Consumer Health Deutschland GmbH-Gottlieb- Daimler- Strabe 2 68165 Mannheim","23.00","1 Strip/ 10 Tablet ;","Enteric Coated Tablet",0,"20059","Others"],["Nasonex®","MOMETASONE FUROATE 0.5 mg ;","Organon Pharma (UK) Limited, Shotton Lane, Cramlington,&#160; NE23 3JU","157.00","1 Pack/ 120 Metered dose ;","Nasal Spray,Suspension",0,"27644","Respiratory"],["Argentofen","IBUPROFEN 400 mg ;","EGYPHAR","8.50","1 Vial/ 4 ml ;","Concentrate For Solution For I.V Infusion",0,"38106","Analgesics"],["AZROLID","AZITHROMYCIN 200.000 mg/5ml ;","AMRIYA FOR PHARMACEUTICAL INDUSTRIES","45.00","1 Box/ 1 Bottle/ 15 ml ;","Powder for Oral Suspension",0,"27226","Antibiotics"],["Clotrisone","CLOTRIMAZOLE 10 mg ; BETAMETHASONE 0.5 mg ;","Borg Pharmaceutical Industries","20.00","1 Tube/ 15 Gm ;","Topical Cream",0,"24241","Antifungals"],["Telfast","FEXOFENADINE HYDROCHLORIDE 30.000 mg ;","Sanofi-Aventis Healthcare Pty Ltd, T/A Sanofi Consumer Healthcare 87 Yarraman Place Virgina QLD 4014","63.00","1 Bottle/ 100 ml ;","Oral Suspension",1,"26659","Antihistamines"],["Aciglotir 500 mg","acyclovir 500 mg ;","GLOBAL PHARMACEUTICAL INDUSTRIES","151.00","1 Vial ;","Lyophilized Powder for Reconstitution for I.V Infusion",0,"36777","Antivirals"],["Keppra 1 gm","LEVETIRACETAM 1000 mg ;","UCB Pharma SA,Chemin du Foriest,B-1420 Braine IAlleud","770.00","1 Pack/ 3 blisters/ 10 Tablet ;","Film Coated Tablets",0,"25537","CNS"],["Cordarone","Amiodarone Hydrochloride 200 mg ;","Sanofi Winthrop Industrie, 82 avenue Raspail, 94250 Gentilly.","34.00","1 Blister/ 10 Tablet ;","SCORED TABLET",0,"19589","Cardio"],["Fusiderm","FUSIDIC ACID 20 mg ;","Eva Pharma for pharmaceuticals and medical appliances (EVA Pharma)","44.00","1 Tube/ 15 Gm ;","Topical Gel",0,"20851","Derma"],["Forxiga","DAPAGLIFLOZIN 10.000 mg ;","Astrazeneca UK Limited, 600 Capability Green, LUTON, LUI 3LU","301.00","1 Strip/ 14 Tablet ;","Film Coated Tablets",0,"31518","Diabetes"],["CONTROLOC","PANTOPRAZOLE 40.000 mg ;","Takeda GmbH, Byk-Gulden-Strasse 2,78467 Konstanz","146.00","1 Pack/ 1 Vial ;","Powder for Solution for I.V Infusion",1,"22037","GI"],["SENNALAX","Sennosides 20.000 mg ;","EL Nile Co. for Pharmaceuticals and Chemical Industries (El-Nile)","7.75","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"22824","Others"],["OTRIVIN 0.1%","XYLOMETAZOLINE HYDROCHLORIDE 1 mg ;","GSK Consumer Healthcare SCHWEIZ AG 6343 Risch","24.00","1 dropper bottle/ 15 ml ;","Nasal Drops",1,"25620","Respiratory"],["Arkadolow 250 mg/5ml","PARACETAMOL 250 mg ;","Utopia pharmaceuticals","45.00","1 Bottle/ 100 ml ;","Oral Suspension",1,"38143","Analgesics"],["Aerocef 400 mg","CEFIXIME 400.000 mg ;","Riva Pharma","57.00","1 Box/ 1 Strip/ 5 Capsules ;","Hard Gelatin Capsules",0,"28567","Antibiotics"],["Cutistad","CLOTRIMAZOLE 1.000 % ;","STADA-GERMANY","25.00","1 Pack/ 1 Sprayer/ 40 ml ;","Topical Spray",0,"23487","Antifungals"],["Zyrtec","Cetirizine dihydrochloride 10.000 mg ;","GLAXISMITHKLINE","43.00","1 Bottle/ 10 ml ;","Oral Drops",1,"21861","Antihistamines"],["Aciglotir 800 mg","acyclovir 800 mg ;","GLOBAL PHARMACEUTICAL INDUSTRIES","54.00","1 Strip/ 10 Tablet ;","Tablets",0,"36591","Antivirals"],["LAMICTAL","LAMOTRIGINE 2.000 mg ;","the wellcome foundation limited uk","52.00","1 Bottle/ 30 Tablet ;","Chewable Tablets",0,"22583","CNS"],["Cozaar","LOSARTAN POTASSIUM 100.000 mg ;","N.V.organon,Kloosterstraat 6,5349 AB Oss","51.00","1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"194","Cardio"],["GENTAMICIN","GENTAMICIN 1.000 mg/gm ;","SIGMA PHARMACEUTICAL INDUSTRIES","4.50","1 Tube/ 15 Gm ;","Topical Ointment",0,"26289","Derma"],["Galvus Met® 50/500 mg","Vildagliptin 50 mg ; METFORMIN HYDROCHLORIDE 500 mg ;","Novartis Saglik, Gida Ve Tarim Urunleri San. VE Tic. A.S, yenisehir Mah. Ihlara Vadisi Sokak No:2 34912 Pendik , Istanbul","258.00","1 Box/ 3 Strip/ 10 Tablet ;","Film Coated Tablets",0,"29425","Diabetes"],["Colona","SULPIRIDE 25 mg ; MEBEVERINE HYDROCHLORIDE 100 mg ;","The Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents &quot;RAMEDA&quot;","23.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"23550","GI"],["Pulmicort® 0.5 mg/1 ml","BUDESONIDE 0.5 mg ;","AstraZeneca AB, SE-151 85, Sodertalje","774.00","1 Pack/ 4 Envelope/ 5 Single Dose Units/ 2 ml ;","Nebulizer Suspension",0,"26501","Respiratory"],["Arkadolow Extra","PARACETAMOL 500 mg ; CAFFEINE 65 mg ;","Utopia pharmaceuticals","19.00","1 Blister/ 10 Tablet ;","Film Coated Tablets",1,"38249","Analgesics"],["Alfaclindamycin 150 mg","CLINDAMYCIN 150 mg ;","ROTABIOGEN FOR PHARMACEUTICAL INVESTMENTS&amp; CHEMICALS","43.00","1 Pack/ 1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"32528","Antibiotics"],["DIFLUCAN","FLUCONAZOLE 2.000 mg/ml ;","Pfizer Limited","98.00","1 Pack/ 1 Vial/ 100 ml ;","Solution For I.V Infusion",0,"23307","Antifungals"],["Acivirax 5 %","acyclovir 50 mg ;","Mash for pharmaceutical industries and cosmetic (Mash Premiere)- pharmaceuticals","16.00","1 Tube/ 10 Gm ;","Topical Cream",0,"36172","Antivirals"],["Lyrica® 50mg","PREGABALIN 50 mg ;","Viatris Egypt","105.00","1 Blister/ 10 Capsules ;","Hard Gelatin Capsules",0,"24922","CNS"],["Crestor 5mg","ROSUVASTATIN CALCIUM 5.2 mg ;","AstraZeneca UK Limited- 1 Francis crick avenue, Cambridge biomedical campus, Cambridge, CB2 0AA","66.00","1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"26255","Cardio"],["Skinoren","AZELAIC ACID 20 gm ;","Leo Pharma A/S, Industriparken 55 DK-2750 ballerup","121.00","1 Tube/ 30 Gm ;","Topical Cream",0,"24639","Derma"],["Galvus ® 50 mg","Vildagliptin 50 mg ;","Novartis Pharma Schweiz AG , 6343 Risch, Switzerland Subsidiary of Novartis Pharma AG Lichtstrasse 35-4056 Basel","222.00","1 Pack/ 4 Strip/ 7 Tablet ;","Tablets",0,"27371","Diabetes"],["Creon 25000","LIPASE 25.000 unit ; AMYLASE 18.000 unit ; PROTEASE 1.000 unit ;","ABBOTT LABORATORIES Ltd","22.00","1 Blister/ 10 Capsules ;","Hard Gelatin Capsules",0,"31473","GI"],["Awadist 500 mg","PARACETAMOL 500 mg ;","High Performance Pharma ( HP Pharma)","14.00","1 Strip/ 10 Tablet ;","Tablets",0,"38601","Analgesics"],["Alfaclindamycin 300 mg","CLINDAMYCIN 300.000 mg ;","ROTABIOGEN FOR PHARMACEUTICAL INVESTMENTS&amp; CHEMICALS","69.00","1 Box/ 1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"31140","Antibiotics"],["FUNGICLEAR","FLUCONAZOLE 200.000 mg ;","Hero pharm for pharmaceuticals","35.00","1 Strip/ 7 Capsules ;","Hard Gelatin Capsules",0,"28969","Antifungals"],["Acyclozoster","acyclovir 200 mg ;","EL Nile Co. for Pharmaceuticals and Chemical Industries (El-Nile)","42.50","1 Bottle/ 125 ml ;","Oral Suspension",0,"36500","Antivirals"],["NEURONTIN 300mg","GABAPENTIN 300.000 mg ;","Viatris Pharma GmbH,Lutticher strasse 5 53842 troisdrof","54.00","1 Blister/ 10 Capsules ;","Hard Gelatin Capsules",0,"22852","CNS"],["Eliquis","APIXABAN 5.000 mg ;","Bristol-Myers Squibb Manufacturing Company, Road 3, Km 77.5 Humacao, PR-00791","532.00","1 Pack/ 2 Blister/ 10 Tablet ;","Film Coated Tablets",0,"30437","Cardio"],["Glucophage XR","METFORMIN HYDROCHLORIDE 500 mg ;","Merck Serono Limited, 5 New Square Bedfont Lakes Business Park Feltham, Middlesex ,TW14 8HA","92.00","1 Pack/ 2 Strip/ 15 Tablet ;","Prolonged release tablets",0,"32736","Diabetes"],["Daktarin","MICONAZOLE NITRATE 20 mg ;","Johnson and Johnson Consumer NV/SA,Michel de Braeystraat 52,2000 Antwerpen","28.00","1 Tube/ 15 Gm ;","Topical Cream",0,"22858","GI"],["Awadist Extra","PARACETAMOL 500 mg ; CAFFEINE 65 mg ;","High Performance Pharma ( HP Pharma)","22.00","1 Strip/ 10 Tablet ;","Tablets",0,"38599","Analgesics"],["Alfaclindamycin 600 mg","CLINDAMYCIN 600 mg ;","ROTABIOGEN FOR PHARMACEUTICAL INVESTMENTS&amp; CHEMICALS","112.00","1 Pack/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"34183","Antibiotics"],["Fluadwia","FLUCONAZOLE 2 mg ;","ADWIA","17.25","1 Vial/ 25 ml ;","Solution For I.V Infusion",0,"37740","Antifungals"],["Adcoviral","acyclovir 0.05 gm/1gm ;","The Arab Drug Company for Pharmaceuticals and Chemical Industries","27.00","1 Tube/ 10 Gm ;","Topical Cream",0,"35527","Antivirals"],["Prozac®","FLUOXETINE 20 mg ;","Patheon France, 40 boulevard de Champaret, 38300 Bourgoin Jallieu","118.00","1 Pack/ 1 Strip/ 14 Capsules ;","Hard Gelatin Capsules",0,"18778","CNS"],["Enalapril maleate USP 2021","ENALAPRIL MALEATE 20 mg ;","OCTOBER PHARMA","14.00","1 Pack/ 1 Strip/ 10 Tablet ;","Tablets",0,"475","Cardio"],["Glucovance 1000/5mg","METFORMIN  1000.000 mg ; GLIBENCLAMIDE (Glyburide) 5.000 mg ; MAGNESIUM Stearate 5.000 mg ;","MERCK SANTE-FRANCE","124.00","1 Pack/ 2 Strip/ 15 Tablet ;","Film Coated Tablets",0,"31714","Diabetes"],["Duphalac®","LACTULOSE 667 mg ;","Abbott B.V.,Wegalaan 9,2132 JD Hoofddorp","40.00","1 Bottle/ 300 ml ;","Syrup",0,"24462","GI"],["Brufen cold","IBUPROFEN 400 mg ; PSEUDOEPHEDRINE HYDROCHLORIDE 60 mg ;","Kahira Pharmaceuticals and Chemical Industries","27.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"25081","Analgesics"],["Amoxilanic  457mg","AMOXICILLIN 400.000 mg/5ml ; CLAVULANIC ACID 57.000 mg/5ml ; Syloid (colloidal silicon dioxide) 68 mg/5ml ;","D B K for Pharmaceutical Industries (D B K Pharma)","45.00","1 Bottle/ 70 ml ;","Powder for Oral Suspension",0,"26313","Antibiotics"],["Flucazonil","FLUCONAZOLE 25.000 mg ;","EL Nile Co. for Pharmaceuticals and Chemical Industries (El-Nile)","53.00","1 Pack/ 1 Bottle/ 70 ml ;","Syrup",0,"31241","Antifungals"],["Borgavirax 400 mg/5 ml","acyclovir 400.000000 mg/5ml ;","Borg Pharmaceutical Industries","75.00","1 Bottle/ 100 ml ;","Oral Suspension",0,"37978","Antivirals"],["Risperdal®","RISPERIDONE 1 mg ;","Janssen -Cilag N.V.,Antwerpseweg 15-17,B-2340 Beerse","137.00","1 Bottle/ 30 ml ;","Oral Solution",0,"21627","CNS"],["FUROSEMIDE","FUROSEMIDE 40.000 mg ;","Alexandria Co. For Pharmaceuticals &amp; Chemical Industries","12.00","1 Strip/ 10 Tablet ;","Tablets",0,"23284","Cardio"],["Janumet™ 50mg/850mg","METFORMIN HYDROCHLORIDE 850 mg ; SITAGLIPTIN 50 mg ;","Merck Sharp and Dohme B.V. Waarderweg 39 2031 BN Haarlem","674.00","1 Pack/ 4 Blister/ 14 Tablet ;","Film Coated Tablets",0,"29792","Diabetes"],["Duspatalin Retard","MEBEVERINE HYDROCHLORIDE 200.000 mg ;","Abbott B.V.,Wegalaan 9,2132 JD Hoofddorp","69.00","1 Blister/ 15 Capsules ;","Modified Release Capsules",0,"31471","GI"],["Brufen®","IBUPROFEN 600 mg ;","Mylan Italia Srl- Via Vittor Pisani n. 20, Milano CAP 20124","6.00","1 Sachet ;","Effervescent Granules",1,"18179","Analgesics"],["Anaerostop 1.5 MIU/250 mg","METRONIDAZOLE 250 mg ; SPIRAMYCIN 365.853 mg ;","the national company NAPCO PHARMA for pharmaceutical industries","19.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"36606","Antibiotics"],["Fungitranazole","ITRACONAZOLE 100.000 mg ;","D B K for Pharmaceutical Industries (D B K Pharma)","52.75","1 Strip/ 14 Capsules ;","Hard gelatin capsules containing pellets",0,"26820","Antifungals"],["Valtrex","VALACICLOVIR 500 mg ;","GlaxoSmithKline S.A.– Severo Ochoa, 2 28760 Tres Cantos (Madrid)","789.00","1 Box/ 3 Strip/ 14 Tablet ;","Film Coated Tablets",0,"21651","Antivirals"],["SEROQUEL","QUETIAPINE 100.000 mg ;","ASTRA ZENECA LIMITED-UK","535.00","1 Pack/ 6 Strip/ 10 Tablet ;","Tablets",0,"23035","CNS"],["INDERAL  40mg","PROPRANOLOL 40.000 mg ;","Astrazeneca Egypt for Pharmaceutical Industries","20.00","1 Strip/ 10 Tablet ;","Tablets",0,"20461","Cardio"],["Januvia","SITAGLIPTIN 50 mg ;","Merck Sharp and Dohme B.V. Waarderweg 39 2031 BN Haarlem","145.00","1 Strip/ 14 Tablet ;","Film Coated Tablets",0,"32136","Diabetes"],["Epirazole® 40 mg","OMEPRAZOLE 40 mg ;","Egyptian International Pharmaceutical Industries Company (EIPICO)","41.50","1 Bottle/ 10 Capsules ;","Hard gelatin capsules containing enteric coated pellets",0,"37138","GI"],["CONTRAMAL","TRAMADOL 200.000 mg ;","SIGMA PHARMACEUTICAL INDUSTRIES","31.00","1 Strip/ 10 Tablet ;","SUSTAINED RELEASE TABLET",0,"23723","Analgesics"],["Aujed 1gm","Amoxicillin trihydrate 1004.4 mg ; Clavulanate potassium-Avicel (1:1) 125 mg ;","Jedco International Pharmaceuticals","61.00","1 Pack/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37331","Antibiotics"],["Gentazone Plus","BETAMETHASONE 0.5 mg/gm ; GENTAMICIN 0.869 mg/gm ; CLOTRIMAZOLE 10 mg/gm ;","Global Napi Pharmaceuticals (GNP)","36.00","1 Tube/ 30 Gm ;","Topical Cream",0,"34163","Antifungals"],["Virustat 400 mg / 5 ml","acyclovir 400 mg ;","pharaonia pharmaceuticals (pharo pharma)","75.00","1 Bottle/ 100 ml ;","Oral Suspension",0,"36746","Antivirals"],["Tegretol® 200 mg","CARBAMAZEPINE 200 mg ;","NOVARTIS PHARMA","89.00","1 Pack/ 3 Strip/ 10 Tablet ;","Tablets",0,"18721","CNS"],["ISOPTIN","VERAPAMIL 80.000 mg ;","ABBOTT LABORATORIES Ltd","50.00","1 Pack/ 3 Strip/ 10 Tablet ;","Film Coated Tablets",0,"22663","Cardio"],["Metformin Tablet ,BP 2021","METFORMIN HYDROCHLORIDE 1000 mg ;","El Nasr For Pharmaceutical Chemicals","11.00","1 Strip/ 6 Tablet ;","Film Coated Tablets",0,"34842","Diabetes"],["Esomepex 2.5mg","ESOMEPRAZOLE 2.5 mg ;","International Drug Agency For Pharmaceutical Industry (IDI)","3.00","1 packets ;","Enteric coated granules for delayed release oral suspension",0,"37386","GI"],["Cataflam","DICLOFENAC POTASSIUM 75 mg ;","NOVARTIS PHARMA","60.00","1 Tray/ 3 Ampoule/ 3 ml ;","Solution for I.M Injection",0,"20005","Analgesics"],["Awadilevo","LEVOFLOXACIN 500 mg ;","High Performance Pharma ( HP Pharma)","91.00","1 Box/ 1 Strip/ 10 Tablet ;","orally disintegrating Tablets",0,"37100","Antibiotics"],["ITRACON","ITRACONAZOLE 100.000 mg ;","Global Napi Pharmaceuticals (GNP)","26.00","1 Blister/ 4 Tablet ;","Capsule",0,"23209","Antifungals"],["ZOVIRAX","acyclovir 400 mg ;","GLAXO SMITHKLINE","49.00","1 Strip/ 10 Tablet ;","Tablets",0,"23536","Antivirals"],["Xanax™ 0.5mg","ALPRAZOLAM 0.5 mg ;","Viatris Healthcare, Terhulpsesteenweg 6A, B-1560 Hoeilaart","220.00","1 Pack/ 10 Strip/ 10 Tablet ;","Tablets",0,"17243","CNS"],["LIPITOR","Atorvastatin Calcium 20.000 mg ;","Pfizer PFE Switzerland GmbH-8052 Zurich","87.00","1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"21800","Cardio"],["invokana 300 mg","CANAGLIFLOZIN 300.000 mg ;","JANSSEN-CILAG PHARMACEUTICA-BELGIUM","505.00","1 Box/ 3 Blister/ 10 Tablet ;","Film Coated Tablets",0,"31217","Diabetes"],["Esomepex 5mg","ESOMEPRAZOLE 5 mg ;","International Drug Agency For Pharmaceutical Industry (IDI)","3.00","1 packets ;","Enteric coated granules for delayed release oral suspension",0,"37387","GI"],["Celebrex* 400 mg","CELECOXIB 400 mg ;","Viatris Egypt","112.00","1 Strip/ 5 Capsules ;","Hard Gelatin Capsules",0,"38460","Analgesics"],["Azibactocin","AZITHROMYCIN 500 mg ;","Multicare Egypt for Pharmaceutical Industries","61.00","1 Pack/ 1 Strip/ 3 Tablet ;","Film Coated Tablets",0,"36668","Antibiotics"],["ITRAFUNGEX 100 mg","ITRACONAZOLE 100.000 mg ;","UTOPIA PHARMACEUTICALS COMPANY","33.00","1 Strip/ 4 Capsules ;","Hard Gelatin Capsules",0,"26243","Antifungals"],["Zoviclosunny  250 mg/10 ml","acyclovir 250 mg ;","SUNNY PHARMACEUTICAL","75.00","1 Vial/ 10 ml ;","Concentrate For Solution For I.V Infusion",0,"37792","Antivirals"],["Zyprexa 5 mg","OLANZAPINE 5 mg ;","Lilly Del Caribe Inc. Puerto Rico Industrial Park, 12.6 Km 65th Infantry Road Carolina PR 00985","142.00","1 Blister/ 7 Tablet ;","Coated Tablet",0,"19584","CNS"],["Lasix ®","FUROSEMIDE 20 mg ;","Sanofi-Aventis Deutschland GmbH Br&#252;ningstrasse 50 D-65926 Frankfurt am Main","12.00","1 Ampoule/ 2 ml ;","Solution for Slow I.M or I.V Injection",0,"22875","Cardio"],["Esomeprazole - Eve pharma","ESOMEPRAZOLE 20.000 mg ;","Eva Pharma for pharmaceuticals and medical appliances (EVA Pharma)","41.00","1 Blister/ 10 Tablet ;","Enteric Coated Tablet",0,"27243","GI"],["Cetafen - N Fort","IBUPROFEN 200 mg ;","Aspin Pharmaceutical","40.00","1 Bottle/ 120 ml ;","Oral Suspension",0,"38379","Analgesics"],["Azipakin","AZITHROMYCIN 500 mg ;","High Performance Pharma ( HP Pharma)","63.00","1 Pack/ 1 Strip/ 3 Capsules ;","Hard Gelatin Capsules",0,"37817","Antibiotics"],["ITRANOX","ITRACONAZOLE 100.000 mg ;","ADWIA","36.00","1 Strip/ 5 Capsules ;","Hard Gelatin Capsules",0,"20402","Antifungals"],["Zoviclosunny 500 mg/20 ml","acyclovir 500 mg ;","SUNNY PHARMACEUTICAL","106.00","1 Vial/ 20 ml/ 20 ml ;","Concentrate For Solution For I.V Infusion",0,"37793","Antivirals"],["Losartan 100 mg","LOSARTAN POTASSIUM 100 mg ;","Arab Company For Pharmaceuticals And Medicinal Plants (Mepaco-Medifood)","25.00","1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"25669","Cardio"],["Esomesalix","ESOMEPRAZOLE 40 mg ;","Salix Pharma","35.50","1 Strip/ 7 Capsules ;","Hard gelatin capsules containing enteric coated pellets",0,"36787","GI"],["Cetamobadr","PARACETAMOL 10 mg ;","Badr pharma for pharmaceutical industries","60.00","1 Single dose vial/ 100 ml ;","Solution For I.V Infusion",0,"38450","Analgesics"],["Azithrochidia","AZITHROMYCIN 10 mg ;","ORCHIDIA PHARMACEUTICAL INDUSTRIES","36.00","1 Tube/ 5 Gm ;","Eye Ointment",0,"37569","Antibiotics"],["Itracorale","ITRACONAZOLE 10 mg ;","cardinal pharmaceutical","23.00","1 dropper bottle/ 5 ml ;","Sterile Eye /Ear Suspension drops",0,"38031","Antifungals"],["Micardis Plus 80mg/25mg","HYDROCHLOROTHIAZIDE 25 mg ; TELMISARTAN 80 mg ;","Boehringer Ingelheim International GmbH, Binger strasse 173, 55216 Ingelheim am Rhein","310.00","1 Pack/ 4 Strip/ 7 Tablet ;","Bilayer Tablet",0,"26409","Cardio"],["Esovaxole 40 mg","ESOMEPRAZOLE 40 mg ;","BioMed For Pharmaceutical Industries (BIOMED)","69.00","1 Strip/ 7 Capsules ;","Hard Gelatin Capsules Containing Delayed Release Pellets",0,"36760","GI"],["Claricold","LORATADINE 5 mg ; PARACETAMOL 500 mg ; PSEUDOEPHEDRINE HYDROCHLORIDE 60 mg ;","Omega Limited Pharmaceutical Industries Company-OLPI","27.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"38448","Analgesics"],["Azithromycin - Mirola","Azithromycin Anhydrous 500 mg/vial ;","Mirola","75.00","1 Vial/ 10 ml ;","Lyophilized Powder for Reconstitution for I.V Infusion",0,"34405","Antibiotics"],["Itrapex","ITRACONAZOLE 100 mg ;","APEX PHARMA","47.00","1 Blister/ 5 Capsules ;","Hard gelatin capsules containing pellets",0,"20201","Antifungals"],["Micardis® 40 mg","TELMISARTAN 40 mg ;","Boehringer Ingelheim International GmbH, Binger strasse 173, 55216 Ingelheim am Rhein","37.50","1 Strip/ 7 Tablet ;","Tablets",0,"21307","Cardio"],["GAVISCON ADVANCE","POTASSIUM BICARBONATE 100.000 mg ; SODIUM ALGINATE 500.000 mg ;","RECKITT BENCKISER HEALTHCARE LIMITED-UK","111.00","1 Bottle/ 150 ml ;","Oral Suspension",0,"27523","GI"],["Codiclyptol-N","PARACETAMOL 500 mg ; Dextromethorphan Hydrobromide Monohydrate 10 mg ; Phenylephrine Hydrochloride 5 mg ;","Penta Pharma Egypt","21.00","1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"38506","Analgesics"],["Azropharma","Azithromycin dihydrate 524 mg ;","Pharma Cure Pharmaceutical Industries","63.00","1 Box/ 1 Strip/ 3 Tablet ;","Film Coated Tablets",0,"37987","Antibiotics"],["LAMISIL","TERBINAFINE 250.000 mg ; Donanemab 350.000000 mg/20ml ;","NOVARTIS PHARMA-SWITZERLAND","146.50","1 Box/ 2 Strip/ 7 Tablet ;","Tablets",0,"23609","Antifungals"],["Nevilob Valsartan","NEBIVOLOL 5.000 mg ; VALSARTAN 80.000 mg ;","Marcyrl pharmaceutical industries - MPI","57.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"33410","Cardio"],["Gastrodomina 40 mg","FAMOTIDINE 40 mg ;","Medical Union Pharmaceuticals (MUP)","30.00","1 Strip/ 10 Tablet ;","Tablets",0,"24392","GI"],["Cold Free Plus","PARACETAMOL 1000 mg ; chlorpheniramine maleate 4 mg ; Dextromethorphan Hydrobromide 30 mg ; GUAIFENESIN 200 mg ; PSEUDOEPHEDRINE HYDROCHLORIDE 60 mg ;","Organo for Pharmaceutical and Chemical Industries (Organo Pharma)","40.00","1 Bottle/ 120 ml ;","Oral Liquid",0,"38538","Analgesics"],["BEDREVIDA","CLARITHROMYCIN 250.000 mg ;","Mash for pharmaceutical industries and cosmetic (Mash Premiere)- pharmaceuticals","86.50","1 Bottle/ 100 ml ;","Granules for Oral Suspension",0,"28949","Antibiotics"],["LOCASTEN 1","CLOTRIMAZOLE 500 mg ;","Alexandria Co. For Pharmaceuticals &amp; Chemical Industries","10.25","1 Pack/ 1 Vaginal Tablet ;","Vaginal Tablets",0,"25082","Antifungals"],["Norvasc","AMLODIPINE 10.000 mg ;","UPJOHN UK LIMITED,Ramsgate Road,Sandwich,Kent,CT 13 9NJ","32.00","1 Blister/ 5 Tablet ;","Tablets",0,"23115","Cardio"],["Gastromedzole","OMEPRAZOLE 40 mg ;","Medic Science Pharma MSP","60.00","1 Vial ;","Lyophilized Powder For Solution For I.V Infusion",0,"37347","GI"],["Contafever N 200mg","IBUPROFEN 200 mg ;","Averroes Pharma for Pharmaceutical Industries","16.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37485","Analgesics"],["Bedrevida","CLARITHROMYCIN 500.000 mg ;","Mash for pharmaceutical industries and cosmetic (Mash Premiere)- pharmaceuticals","34.80","1 Pack/ 2 Strip/ 7 Tablet ;","Extended Release Film Coated Tablets",0,"28587","Antibiotics"],["Locasten 3","CLOTRIMAZOLE 0.02 gm ;","Alexandria Co. For Pharmaceuticals &amp; Chemical Industries","29.00","1 Pack/ 1 Tube/ 20 Gm ;","Vaginal Cream",0,"25083","Antifungals"],["Plavix ® 75mg","CLOPIDOGREL 75 mg ; CLOPIDOGREL HYDROGEN SULFATE 97.875 mg ;","Gypto Pharma For Pharmaceutical Manufacturing and Trading- GYPTO","311.00","1 Pack/ 2 Strip/ 14 Tablet ;","Film Coated Tablets",0,"21439","Cardio"],["Glasbopump","OMEPRAZOLE 40 mg ; SODIUM BICARBONATE 1680 mg ;","Glasby Pharma","6.50","1 Sachet ;","Powder for Oral Suspension",0,"37723","GI"],["Contafever N 400mg","IBUPROFEN 400.000000 mg ;","Averroes Pharma for Pharmaceutical Industries","23.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37482","Analgesics"],["Biocefixim 200 mg /5ml","CEFIXIME 200.000 mg ;","Badr pharma for pharmaceutical industries","82.00","1 Box/ 1 Bottle/ 19 Gm/ 60 ml ;","dry powder for oral suspension",0,"30140","Antibiotics"],["MICOTRIAZOLE","FLUCONAZOLE 200.000 mg ;","Kahira Pharmaceuticals and Chemical Industries","35.00","1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"29076","Antifungals"],["Ramipril  10","RAMIPRIL 10.000 mg ;","pharaonia pharmaceuticals (pharo pharma)","33.00","1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"27597","Cardio"],["Librax ®","CHLORDIAZEPOXIDE 5 mg ; CLIDINIUM BROMIDE 2.5 mg ;","Egyptian International Pharmaceutical Industries Company (EIPICO)","16.00","1 Strip/ 10 Tablet ;","Sugar Coated Tablets",0,"15248","GI"],["Contafever N 600 mg","IBUPROFEN 600.000000 mg ;","Averroes Pharma for Pharmaceutical Industries","28.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37483","Analgesics"],["Biocefotrax","CEFTRIAXONE 1000 mg ;","Medic Science Pharma MSP","66.00","1 Pack/ 1 Vial ;","Powder for solution for I.V.  Injection or infusion",0,"37334","Antibiotics"],["Memcoderm","BETAMETHASONE 0.5 mg ; CLOTRIMAZOLE 10 mg ;","Memphis for pharmaceuticals and chemical industries","20.00","1 Tube/ 15 Gm ;","Topical Cream",0,"37799","Antifungals"],["TENORMIN 25 mg","ATENOLOL 25.000 mg ;","Astrazeneca Egypt for Pharmaceutical Industries","14.00","1 Strip/ 14 Tablet ;","Film Coated Tablets",0,"24938","Cardio"],["Motilium® 10mg","Domperidone 10 mg ;","Johnson and Johnson Consumer NV/SA,Michel de Braeystraat 52,2000 Antwerpen","25.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"18078","GI"],["Deep Relief","IBUPROFEN 5 gm ; Levomenthol 3 gm ;","The Mentholatum Company Limited, 1 Redwood Avenue, Peel Park Campus, East Kilbride, G74 5PE","109.00","1 Tube/ 100 Gm ;","Topical Gel",0,"36380","Analgesics"],["Bioxolav 228.5 mg / 5 ml","Amoxicillin Anhydrous 200 mg/5ml ; CLAVULANIC ACID 28.5 mg/5ml ;","Riva Pharma","47.00","1 Box/ 1 Bottle/ 70 ml ;","Powder for Oral Suspension",0,"34623","Antibiotics"],["Mycuten D","CLOTRIMAZOLE 10 mg ; Dexamethasone Acetate 0.445 mg ;","Alexandria Co. For Pharmaceuticals &amp; Chemical Industries","15.00","1 Tube/ 15 Gm ;","Topical Cream",0,"24880","Antifungals"],["Tritace 5 mg","RAMIPRIL 5 mg ;","Sanofi Aventis-Deutschland GmbH Bruningstrasse 50 -D-65926 Frankfurt am Main","58.00","1 Pack/ 2 Strip/ 14 Tablet ;","Tablets",0,"24202","Cardio"],["NEXIUM","ESOMEPRAZOLE 40.000 mg ;","AstraZeneca Egypt for Pharmaceutical Industries","122.00","1 Strip/ 7 Tablet ;","Gastro resistant tablet",0,"24211","GI"],["Dexketo Care","DEXKETOPROFEN 12.5 mg ;","Multicare Egypt for Pharmaceutical Industries","79.00","1 Tube/ 60 Gm ;","Topical Gel",0,"36219","Analgesics"],["Bioxolav 457 mg / 5 ml","Amoxicillin Anhydrous 400 mg/5ml ; CLAVULANIC ACID 57 mg/5ml ;","Riva Pharma","87.00","1 Box/ 1 Bottle/ 70 ml ;","Powder for Oral Suspension",0,"34707","Antibiotics"],["Naviluca 150mg","FLUCONAZOLE 150 mg ;","ROTABIOGEN FOR PHARMACEUTICAL INVESTMENTS&amp; CHEMICALS","36.00","1 Strip/ 1 Capsules ;","Hard Gelatin Capsules",0,"33149","Antifungals"],["Xarelto 2.5mg","Rivaroxaban micronized 2.500 mg ;","BAYER PHARMA AG-GERMANY","1204.00","1 Pack/ 4 Blister/ 14 Tablet ;","Film Coated Tablets",0,"31419","Cardio"],["Nexicure plus 20/1680 mg","ESOMEPRAZOLE 20 mg ; SODIUM BICARBONATE 1680 mg ;","Zeta Pharma For Pharmaceutical Industries (Zeta Pharma)","8.00","1 Sachet ;","Powder for Oral Suspension",0,"37451","GI"],["Dexoprofenix","DEXKETOPROFEN 12.5 mg ;","Treat International Pharma","23.00","1 Tube/ 50 Gm ;","Topical Gel",0,"35761","Analgesics"],["Bispyller","BISMUTH SUBCITRATE POTASSIUM 140 mg ; METRONIDAZOLE 125 mg ; TETRACYCLINE HYDROCHLORIDE 125 mg ;","Hikma Pharmaceuticals industries","800.00","1 Pack/ 10 Strip/ 12 Capsules ;","Hard Gelatin Capsules",0,"37577","Antibiotics"],["Naviluca 200 mg / 100 ml","FLUCONAZOLE 2 mg ;","Rotabiogen for Pharmaceutical Investments and Chemicals","147.00","1 Vial/ 100 ml ;","Solution For I.V Infusion",0,"32488","Antifungals"],["ZESTRIL","LISINOPRIL 10.000 mg ;","ASTRA ZENECA LIMITED-UK","43.00","1 Strip/ 10 Tablet ;","Tablets",0,"24043","Cardio"],["Nexicure plus 40/1100 mg","ESOMEPRAZOLE 40 mg ; SODIUM BICARBONATE 1100 mg ;","Zeta Pharma For Pharmaceutical Industries (Zeta Pharma)","53.00","1 Strip/ 7 Capsules ;","Hard Gelatin Capsules",0,"38097","GI"],["Diclac","DICLOFENAC SODIUM 75 mg ;","Hexal AG, Industriestrasse 25, 83607 Holzkirchen","11.00","1 Ampoule/ 3 ml ;","Solution for I.M Injection",0,"25901","Analgesics"],["CEFIPHARMART","CEFIXIME 400 mg ;","Smart Pharma","59.00","1 Box/ 1 Strip/ 5 Tablet ;","Dispersible Tablet",0,"34418","Antibiotics"],["Naviluca 50mg","FLUCONAZOLE 50 mg ;","ROTABIOGEN FOR PHARMACEUTICAL INVESTMENTS&amp; CHEMICALS","81.00","1 Strip/ 7 Capsules ;","Hard Gelatin Capsules",0,"33148","Antifungals"],["Zocor 40 mg","SIMVASTATIN 40 mg ;","ORGANON-HOLLAND","40.00","1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"21196","Cardio"],["Nexicure plus 40/1680 mg","ESOMEPRAZOLE 40.000000 mg/sachet ; SODIUM BICARBONATE 1680 mg ;","Zeta Pharma For Pharmaceutical Industries (Zeta Pharma)","9.50","1 Sachet ;","Powder for Oral Suspension",0,"37294","GI"],["Diclac -N","DICLOFENAC SODIUM 40 mg ;","sandoz egypt pharma","49.00","1 Tube/ 30 Gm ;","Topical Gel",0,"35563","Analgesics"],["CEPHALEXIN","CEPHALEXIN 500.000 mg ;","OCTOBER PHARMA","27.00","1 Pack/ 12 Capsules ;","Hard Gelatin Capsules",0,"486","Antibiotics"],["Nazowell","FLUCONAZOLE 150.000 mg ;","HEALTH WELL-EGYPT","36.00","1 Strip/ 1 Capsules ;","Hard Gelatin Capsules",0,"28978","Antifungals"],["Omeprazole-splendid pharma","OMEPRAZOLE 40 mg ;","Splendid Pharma","83.00","1 Vial ;","Freeze Dried Powder For Solution For I.V. Infusion",0,"34322","GI"],["Diclodose 0.1%","DICLOFENAC SODIUM 0.4 mg ;","Monopharma for pharmaceutial industries","11.00","1 Strip/ 5 monodose container/ 0.4 ml ;","Monodose ophthalmic solution",0,"35863","Analgesics"],["CLARIOSTRONG","CLARITHROMYCIN 500.000 mg ;","the national company NAPCO PHARMA for pharmaceutical industries","129.00","1 Pack/ 1 Strip/ 10 Tablet ;","Extended Release Film Coated Tablets",0,"28864","Antibiotics"],["Nerhamicin Extra","CLOTRIMAZOLE 10.000 mg ; BETAMETHASONE 0.500 mg ; GENTAMICIN 1.000 mg ;","vetopharm nerhado international for pharmaceuticals and chemicals","13.50","1 Tube/ 15 Gm ;","Topical Cream",0,"33398","Antifungals"],["Organtoprazole","PANTOPRAZOLE 40 mg ;","Mega Pharm Pharmaceuticals","89.00","1 Vial ;","Lyophilized Powder for solution for I.V. Injection/Infusion",0,"38373","GI"],["Diclofenac Potassium - High Performance Pharma","DICLOFENAC POTASSIUM 50 mg ;","High Performance Pharma ( HP Pharma)","18.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"38566","Analgesics"],["Cefalotrigenex","CEFIXIME 200.000 mg ;","Nali pharma international for Pharmaceutical Industries &amp; Trade","96.00","1 Pack/ 1 Strip/ 8 Tablet ;","Film Coated Tablets",0,"29644","Antibiotics"],["Propamethone","BETAMETHASONE DIPROPIONATE 64.3 mg ; GENTAMICIN 100.000 mg/100gm ; CLOTRIMAZOLE 1.000 gm/100g ;","Egyptian group for pharmaceutical Industries (EGPI)","30.00","1 Tube/ 20 Gm ;","Topical Cream",0,"26895","Antifungals"],["Pantonap 40 mg","PANTOPRAZOLE 40 mg ;","the national company NAPCO PHARMA for pharmaceutical industries","87.00","1 Vial ;","Lyophilized Powder for Reconstitution for I.V Infusion",0,"38364","GI"],["Diclonatrium 50mg","DICLOFENAC SODIUM 50 mg ;","Organo for Pharmaceutical and Chemical Industries (Organo Pharma)","23.00","1 Strip/ 10 Tablet ;","Delayed Release Tablets",0,"36674","Analgesics"],["Cefaxotrez 2 gm","CEFTRIAXONE 2000 mg ;","Boston care pharmaceutical","96.00","1 Box/ 1 Vial ;","Powder for solution for I.V.  Injection or infusion",0,"38598","Antibiotics"],["Proticaconazole","FLUCONAZOLE 150.000 mg ;","SEA PHARM FOR PHARMACEUTICALS-EGYPT","69.00","1 Strip/ 2 Capsules ;","Hard Gelatin Capsules",0,"31453","Antifungals"],["Perloc 20 mg","PANTOPRAZOLE 20 mg ;","European Egyptian Pharmaceutical Industries","66.00","1 Bottle/ 14 Tablet ;","Delayed Release Enteric Coated Tablets",0,"38526","GI"],["Diclopro 4%","DICLOFENAC SODIUM 4 gm ;","Xeedia Pharmaceuticals","56.00","1 Tube/ 50 Gm ;","Topical Gel",1,"37887","Analgesics"],["Cefcandes 1 gm","CEFTRIAXONE 1000 mg ;","Incandesce","68.00","1 Box/ 1 Vial ;","Powder for Solution for I.M injection",0,"38039","Antibiotics"],["Ramefluzole","FLUCONAZOLE 150 mg ;","The Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents &quot;RAMEDA&quot;","19.00","1 Strip/ 1 Capsules ;","Hard Gelatin Capsules",0,"29487","Antifungals"],["Rawgit","ESOMEPRAZOLE 40.00 mg ;","P and C Labs (Pellets and CR Products)","80.00","1 Strip/ 7 Capsules ;","Hard gelatin capsules containing enteric coated pellets",0,"38568","GI"],["Diclopro SR 75 mg","DICLOFENAC SODIUM 75 mg ;","Xeedia Pharmaceuticals","29.00","1 Strip/ 10 Tablet ;","Sustained Release Film Coated Tablets",0,"34760","Analgesics"],["Cefcandes 500 mg","CEFTRIAXONE 500 mg ;","Incandesce","38.00","1 Pack/ 1 Vial ;","Powder for Solution for I.M injection",0,"38038","Antibiotics"],["Terabitat","ITRACONAZOLE 100.000 mg ;","BioMed For Pharmaceutical Industries (BIOMED)","26.50","1 Strip/ 7 Capsules ;","Hard gelatin capsules containing pellets",0,"30841","Antifungals"],["Reflutinal 40mg","ESOMEPRAZOLE 40.000000 mg ;","Perfect Life Pharmaceutical","80.00","1 Strip/ 7 Capsules ;","Hard gelatin capsules containing enteric coated pellets",0,"37814","GI"],["Doliprane","PARACETAMOL 1000 mg ;","Opella Healthcare International SAS , 1360 Rue Edouard Branly 14100 Lisieux","36.00","1 Box/ 8 sachets ;","powder for oral solution in sachets",1,"34540","Analgesics"],["Cefixime","CEFIXIME 100.000 mg/5ml ;","PHARCO B INTERNATIONAL","43.00","1 Pack/ 1 Bottle/ 30 ml ;","Powder for Oral Suspension",0,"24316","Antibiotics"],["Tri-betapronate","GENTAMICIN 1.000 mg ; BETAMETHASONE 0.500 mg ; CLOTRIMAZOLE 10.000 mg ;","Medizen Pharmaceutical Industries","36.00","1 Tube/ 30 Gm ;","Topical Cream",0,"31535","Antifungals"],["Stringazole 20 mg","PANTOPRAZOLE 20 mg ;","SERIO PHARM-EGYPT","15.00","1 Strip/ 7 Tablet ;","Enteric Coated Tablet",0,"38574","GI"],["Exprofexir","IBUPROFEN 800 mg ;","elixir pharma","11.50","1 Vial/ 8 ml ;","Solution for IV Infusion",0,"37832","Analgesics"],["Cefotax® 1 g","CEFOTAXIME 1000 mg ;","Egyptian International Pharmaceutical Industries Company (EIPICO)","43.00","1 Pack/ 1 Vial ;","Powder for solution for IM or IV injection or IV infusion",0,"19127","Antibiotics"],["Zolacandis","FLUCONAZOLE 150 mg ; CLOTRIMAZOLE 10 mg ;","Biomax Pharmaceuticals","33.00","1 Pack/ 1 Blister - / 1 Capsules - / 1 Tube - / 10 Gm - ;","Hard Gelatin Capsule and Vaginal Cream",0,"37996","Antifungals"],["Ursodiol Capsules  (USP 34)","URSODEOXYCHOLIC ACID 250.000 mg ;","South Egypt Drug Industries Co (SEDICO)","81.00","1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"828","GI"],["Flamidose","KETOPROFEN 75 mg ;","Heliopolis For Pharmaceutical Industries","23.00","1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"28533","Analgesics"],["Ceftriaxone - Gaphco pharm 1 gm","CEFTRIAXONE 1000 mg ;","gaphco pharm","48.00","1 Pack/ 1 Vial ;","Powder for Solution for I.M injection",0,"38470","Antibiotics"],["trosyd 1%","Tioconazole 10.000 mg ;","Pfizer Oy","8.60","1 Pack/ 1 Tube/ 20 Gm ;","Topical Cream",0,"19484","Antifungals"],["ZOFRAN 8mg","ONDANSETRON 8.000 mg ;","Sandoz Pharmaceuticals AG Suurstoffi 14 CH-6343 Rotkreuz- Switzerland","364.00","1 Pack/ 10 Tablet ;","Film Coated Tablets",0,"101","GI"],["Flector","diclofenac epolamine 65 mg ;","Marcyrl Pharmaceutical Industries (MPI)","29.00","1 Strip/ 10 Capsules ;","Soft Gelatin Capsule",0,"38233","Analgesics"],["Ceftriaxone - Gaphco pharm 500 mg","CEFTRIAXONE 500 mg ;","gaphco pharm","37.00","1 Pack/ 1 Vial ;","Powder for Solution for I.M injection",0,"38469","Antibiotics"],["Zonelock","ESOMEPRAZOLE 40.000000 mg ;","zakaa alsakr-glasby egypt","88.00","1 Strip/ 7 Capsules ;","Hard gelatin capsules containing enteric coated pellets",0,"37375","GI"],["GESIFAST SR","KETOPROFEN 100.000 mg ;","the national company NAPCO PHARMA for pharmaceutical industries","19.00","1 Strip/ 10 Tablet ;","Sustained Release Film Coated Tablets",0,"27842","Analgesics"],["Ceftrofect 1 gm","CEFTRIAXONE 1 gm ;","Pharma lines","72.00","1 Pack/ 1 Vial ;","Powder for Solution for I.M injection",0,"38366","Antibiotics"],["GESIFAST SR 150mg","KETOPROFEN 150.000 mg ;","the national company NAPCO PHARMA for pharmaceutical industries","21.00","1 Strip/ 10 Tablet ;","SUSTAINED RELEASE TABLET",0,"27843","Analgesics"],["Ceftrofect 500 mg","CEFTRIAXONE 500 mg ;","Pharma lines","57.00","1 Pack/ 1 Vial ;","Powder for Solution for I.M injection",0,"38365","Antibiotics"],["Gesifast SR","KETOPROFEN 200 mg ;","the national company NAPCO PHARMA for pharmaceutical industries","35.00","1 Strip/ 10 Tablet ;","Sustained Release Film Coated Tablets",0,"38149","Analgesics"],["Ceporex 500mg","anhydrous cephalexin 500.000 mg ;","GLAXO SMITHKLINE","69.00","1 Pack/ 2 Strip/ 6 Tablet ;","Film Coated Tablets",0,"25161","Antibiotics"],["Geskaprofen","DEXKETOPROFEN 25 mg ;","Utopia pharmaceuticals","4.50","1 Sachet/ 3 Gm ;","Granules for Oral Solution",0,"38139","Analgesics"],["Cipro 750 mg","CIPROFLOXACIN 750 mg ;","Memphis for pharmaceuticals and chemical industries","79.00","1 Pack/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"34443","Antibiotics"],["Ibuprofen-EVAPHARMA 200mg","IBUPROFEN 200 mg ;","EVAPHARMA for pharmaceutical industries (EVAPHARMA)","17.00","1 Strip/ 15 Capsules ;","Soft Gelatin Capsule",0,"38371","Analgesics"],["Cipro-flox 750 mg","CIPROFLOXACIN 750 mg ;","pharaonia pharmaceuticals (pharo pharma)","59.50","1 Pack/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37966","Antibiotics"],["Ibuprofen-EVAPHARMA 400mg","IBUPROFEN 400 mg ;","EVAPHARMA for pharmaceutical industries (EVAPHARMA)","17.00","1 Strip/ 10 Capsules ;","Soft Gelatin Capsule",0,"38372","Analgesics"],["Ciprodur","CIPROFLOXACIN 1 gm ;","Egyphar","87.00","1 Pack/ 1 Strip/ 7 Tablet ;","Extended Release Film Coated Tablets",0,"34271","Antibiotics"],["Inflamofen 3%","DICLOFENAC 30 mg ;","Minapharm company for pharmaceuticals &amp;chemical industries","96.00","1 Can/ 50 Gm ;","topical cutaneous foam",0,"35946","Analgesics"],["Ciprofloxacin - High Performance Pharma (HP Pharma)","CIPROFLOXACIN 500 mg ;","High Performance Pharma ( HP Pharma)","69.00","1 Box/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"35988","Antibiotics"],["JENKETOFLAM","KETOPROFEN 100.000 mg ;","Middle East Pharmaceutical","22.00","1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"29037","Analgesics"],["Ciprofloxiraz 750 mg","CIPROFLOXACIN 750 mg ;","Nali pharma international for Pharmaceutical Industries &amp; Trade","86.00","1 Pack/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"36029","Antibiotics"],["Jusprin 81 mg","ACETYLSALICYLIC ACID 81 mg ;","Gulf Pharmaceutical Industries (Julphar) P.O. Box 997, Ras Al Khaimah, UAE","27.00","1 Strip/ 20 Tablet ;","Enteric Coated Tablet",0,"24584","Analgesics"],["Ciprofloxmet","METRONIDAZOLE 500 mg ; CIPROFLOXACIN 500 mg ;","High Performance Pharma ( HP Pharma)","74.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"35741","Antibiotics"],["KETOLAC","KETOROLAC TROMETHAMINE 30.000 mg/2ml ;","AMRIYA FOR PHARMACEUTICAL INDUSTRIES","12.00","1 Ampoule/ 2 ml ;","Solution for I.M Injection/I.V Infusion",0,"19679","Analgesics"],["Ciprometrocin","CIPROFLOXACIN 500 mg ; METRONIDAZOLE 500 mg ;","Queen Pharm International","34.50","1 Pack/ 1 Strip/ 10 Tablet ;","Tablets",0,"36855","Antibiotics"],["KETOPREK","KETOPROFEN 2.500 gm/100g ;","Borg Pharmaceutical Industries","34.00","1 Tube/ 50 Gm ;","Topical Gel",0,"29614","Analgesics"],["Cipronidanoxol","ciprofloxacin hydrochloride 500.000000 mg ; METRONIDAZOLE 500.000000 mg ;","Interpharm for Import, Export and Medical Industries","51.50","1 Pack/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37070","Antibiotics"],["KETOXANIL","KETOPROFEN 25.000 mg ;","Copad Egypt for trade and pharmaceutical industries (copad pharma )","11.00","1 Strip/ 10 Tablet ;","Tablets",0,"29535","Analgesics"],["Clarikan  125mg/5ml","CLARITHROMYCIN 125.000 mg ;","Marcyrl Pharmaceutical Industries (MPI)","39.00","1 Box/ 1 Bottle/ 70 ml ;","Granules for reconstitution for oral suspension",0,"29178","Antibiotics"],["KEVICE","KETOPROFEN 50.000 mg ;","Egyptian International Pharmaceutical Industries Company (EIPICO)","9.00","1 Ampoule/ 2 ml ;","Solution for I.M Injection",0,"28547","Analgesics"],["Clarikan 250 mg / 5 ml","CLARITHROMYCIN 250.000 mg ;","Marcyrl Pharmaceutical Industries (MPI)","66.00","1 Box/ 1 Bottle/ 70 ml ;","Granules for Oral Suspension",0,"29179","Antibiotics"],["Ketodexican","DEXKETOPROFEN 25 mg ;","M.N.-EGYPT","10.50","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"33229","Analgesics"],["Clarinotion","CLARITHROMYCIN 500.000 mg ;","Notion Pharma","182.00","1 Pack/ 2 Strip/ 7 Tablet ;","Sustained Release Film Coated Tablets",0,"30442","Antibiotics"],["Ketofan 150 mg","KETOPROFEN 150 mg ;","European Egyptian Pharmaceutical Industries","27.00","1 Strip/ 10 Tablet ;","SCORED TABLET",1,"35133","Analgesics"],["Clarithromycin - Chemipharm","CLARITHROMYCIN 500 mg ;","Chemipharm Pharmaceutical Industries","127.00","1 Vial/ 15 ml ;","lyophilized Powder for Concentrate for solution for i.v.Infusion",0,"37157","Antibiotics"],["Ketoprek","KETOPROFEN 5.000 mg/5ml ;","Borg Pharmaceutical Industries","27.00","1 Bottle/ 125 ml ;","Syrup",0,"31354","Analgesics"],["Clavocillin 125/31.25 mg","AMOXICILLIN 125 mg ; CLAVULANIC ACID 31.25 mg ; Clavulanate potassium-Avicel (1:1) 74.5 mg ;","Organo for Pharmaceutical and Chemical Industries (Organo Pharma)","11.00","1 Box/ 10 Tablet ;","Chewable Tablets",0,"36026","Antibiotics"],["Lergyproxa","PARACETAMOL 500 mg ; PSEUDOEPHEDRINE HYDROCHLORIDE 30 mg ; Chloropheniramine Maleate 2 mg ;","Global Advanced Pharmaceuticals (GAP)","23.00","1 Strip/ 10 Tablet ;","Tablets",0,"38057","Analgesics"],["Clavocillin 250/62.5 mg","AMOXICILLIN 250 mg ; Clavulanate potassium-Avicel (1:1) 62.5 mg ; CLAVULANIC ACID 149 mg ;","Organo for Pharmaceutical and Chemical Industries (Organo Pharma)","17.50","1 Box/ 10 Tablet ;","Chewable Tablets",0,"36027","Antibiotics"],["MOBIC 15 mg","MELOXICAM 15 mg ;","Boehringer Ingelheim Pharma GmbH &amp;Co.KG, Binger strasse 173, 55216 Ingelheim am Rhein","142.00","1 Pack/ 3 Blister/ 10 Tablet ;","Tablets",0,"19313","Analgesics"],["Clavosigma 400/57 mg","AMOXICILLIN 400 mg ; CLAVULANIC ACID 57 mg ;","SIGMATEC PHARMACEUTICAL INDUSTRIES","19.25","1 Pack/ 1 Bottle/ 70 ml ;","Powder for Oral Suspension",0,"38214","Antibiotics"],["MYOPROX","NAPROXEN 250 mg ;","El Obour Modern Pharmaceutical Industries.","11.00","1 Pack/ 2 Strip/ 10 Tablet ;","Film Coated Tablets",0,"22758","Analgesics"],["Clavosigma 600/42.9 mg","AMOXICILLIN 600 mg ; CLAVULANIC ACID 42.9 mg ;","SIGMATEC PHARMACEUTICAL INDUSTRIES","98.00","1 Box/ 1 Bottle/ 75 ml ;","Powder for Oral Suspension",0,"34793","Antibiotics"],["Megafen N 400 mg / 4 ml","IBUPROFEN 400.000 mg ;","The Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents &quot;RAMEDA&quot;","25.00","1 Vial/ 4 ml ;","Concentrate For Solution For I.V Infusion",1,"36796","Analgesics"],["Clindamitate","CLINDAMYCIN 75 mg ;","Mira International for Pharmaceuticals and Chemicals","55.50","1 Bottle/ 100 ml ;","Granules for Oral Solution",0,"38063","Antibiotics"],["Megafen N 800 mg/8 ml","IBUPROFEN 800.000000 mg/8ml ;","The Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents &quot;RAMEDA&quot;","38.00","1 Vial/ 8 ml ;","Concentrate For Solution For I.V Infusion",1,"36872","Analgesics"],["Clindanoid","CLINDAMYCIN 10.000 mg ; TRETINOIN 0.25 mg ;","Eva Pharma for pharmaceuticals and medical appliances (EVA Pharma)","9.00","1 Box/ 1 Tube/ 30 Gm ;","Topical Gel",0,"31451","Antibiotics"],["NAPROFEN 500mg","NAPROXEN 500 mg ;","EL Nile Co. for Pharmaceuticals and Chemical Industries (El-Nile)","25.00","1 Strip/ 10 Tablet ;","Tablets",0,"23978","Analgesics"],["Clindapure","BENZOYL PEROXIDE 50 mg ; CLINDAMYCIN 10 mg ;","AL ANDALOUS FOR PHARMACEUTICAL INDUSTRIES","5.00","1 Tube/ 20 Gm ;","Topical Gel",0,"37417","Antibiotics"],["NISAPROFEN","DEXKETOPROFEN 25.000 mg ;","Bioxell N Pharma","16.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"28959","Analgesics"],["Clindatretin","CLINDAMYCIN 12.000 mg ; TRETINOIN 0.250 mg ;","Parkville Pharmaceuticals Egypt Limited","11.00","1 Box/ 1 Tube/ 30 Gm ;","Topical Gel",0,"31439","Antibiotics"],["Novalgin®","METAMIZOLE SODIUM  1 gm ;","Opella Healthcare Belgium (Trade Name Sanofi Belgium) - Leonardo da vincilaan 19-1831 Diegem","11.00","1 Ampoule/ 2 ml ;","Solution for IM, slow IV injection or IV infusion",0,"23505","Analgesics"],["Conafutal","CIPROFLOXACIN 500 mg ; TINIDAZOLE 600 mg ;","FUTURE PHARMACEUTICAL INDUSTRIES","74.00","1 Blister/ 10 Tablet ;","Film Coated Tablets",0,"35356","Antibiotics"],["Oflipot","DICLOFENAC POTASSIUM 75 mg ;","SIGMA PHARMACEUTICAL INDUSTRIES","4.50","1 Pack/ 5 Suppository ;","Rectal Suppositories",0,"34631","Analgesics"],["Cyanaro plus","AZITHROMYCIN 10 mg ; DEXAMETHASONE 1 mg ;","Talent Pharma Group For Pharmaceuticals","74.00","1 Pack/ 1 Bottle/ 5 ml ;","Eye Drops",0,"36340","Antibiotics"],["Olocartinosin","Paracetamol Micronized 500 mg ; GUAIFENESIN 200 mg ; Phenylephrine Hydrochloride 10 mg ;","CARDINAL PHARMACEUTICAL-EGYPT","7.50","1 Bottle/ 60 ml ;","Oral Solution",0,"38414","Analgesics"],["DALACIN","CLINDAMYCIN 2.000 % ;","PFIZER-BELGIUM","58.50","1 Pack/ 1 Tube/ 16.5 Gm ;","Vaginal Cream",0,"23828","Antibiotics"],["Opiflamless 50 mg","DICLOFENAC SODIUM 50 mg ;","El Obour Modern Pharmaceutical Industries.","17.00","1 Strip/ 10 Tablet ;","Enteric Coated Tablet",0,"35783","Analgesics"],["DOXYCOST 200 mg","DOXYCYCLINE 200.000 mg ;","Penta Pharma Egypt","43.00","1 Box/ 1 Strip/ 10 Tablet ;","Tablets",0,"26569","Antibiotics"],["Orgoproxen","NAPROXEN 125.000 mg ;","Organo for Pharmaceutical and Chemical Industries (Organo Pharma)","33.00","1 Bottle/ 120 ml ;","Oral Suspension",0,"30409","Analgesics"],["DOXYDOX","DOXYCYCLINE 100.000 mg ;","Egyptian International Pharmaceutical Industries Company (EIPICO)","377.50","1 Pack/ 1 Blister/ 10 Capsules ;","Hard Gelatin Capsules",0,"29044","Antibiotics"],["PANADOL EXTRA","PARACETAMOL 500.000 mg ; CAFFEINE 65.000 mg ;","Haleon Ireland Limited 12 Riverwalk Citywest Business Campus Dublin 24.","54.00","1 Pack/ 2 Strip/ 12 Tablet ;","Film Coated Tablets",0,"27331","Analgesics"],["Distabcin 250 mg","AZITHROMYCIN 250 mg ;","Egyptian group for pharmaceutical Industries (EGPI)","43.50","1 Box/ 1 Strip/ 6 Tablet ;","Dispersible Tablet",0,"37059","Antibiotics"],["PANADOL JOINT","PARACETAMOL 458.85 mg ; PARACETAMOL 206.15 mg ; PARACETAMOL 665 mg ;","Haleon Australia Pty Ltd Level 48 / 8 Parramatta Square 10 Darcy Street Parramatta NSW 2150","57.75","1 Pack/ 2 Strip/ 18 Tablet ;","Extended Release Tablet",0,"29367","Analgesics"],["Distabcin 500 mg","AZITHROMYCIN 500 mg ;","Egyptian group for pharmaceutical Industries (EGPI)","43.50","1 Box/ 1 Strip/ 3 Tablet ;","Dispersible Tablet",0,"37060","Antibiotics"],["Paracetamol - Amoun Pharmaceutical","PARACETAMOL 10 mg ;","amoun pharmaceuticals","73.00","1 Vial/ 100 ml ;","Solution for I.V. Infusion",0,"38318","Analgesics"],["Doxy M.R.","doxycycline hyclate 115.4 mg ;","ADWIA","21.00","1 Pack/ 1 Strip/ 10 Capsules ;","MODIFIED RELEASE HARD GELATIN CAPSULE",0,"20214","Antibiotics"],["Rhinocalm-N","PARACETAMOL 160 mg ; chlorpheniramine maleate 1 mg ; PSEUDOEPHEDRINE HYDROCHLORIDE 15 mg ;","Pharma Cure Pharmaceutical Industries","40.00","1 Pack/ 1 Bottle/ 120 ml ;","Oral Suspension",0,"38863","Analgesics"],["Doxycost 50mg","DOXYCYCLINE 50 mg ;","penta pharma egypt","17.00","1 Box/ 1 Strip/ 10 Tablet ;","Tablets",0,"32722","Antibiotics"],["Rontigrone 200 mg","DEXIBUPROFEN 200 mg ;","Rotabiogen for Pharmaceutical Investments and Chemicals","28.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37038","Analgesics"],["Doxycycline 100 mg USP 2021","DOXYCYCLINE 100 mg ;","South Egypt Drug Industries Co (SEDICO)","12.00","1 Box/ 1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"35171","Antibiotics"],["Rontigrone 300 mg","DEXIBUPROFEN 300 mg ;","Rotabiogen for Pharmaceutical Investments and Chemicals","36.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"36949","Analgesics"],["Doxymycin","DOXYCYCLINE 100 mg ;","EL Nile Co. for Pharmaceuticals and Chemical Industries (El-Nile)","30.00","1 Pack/ 1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"11330","Antibiotics"],["Rotaprofen Plus","PARACETAMOL 1000 mg ; IBUPROFEN 300 mg ;","Rotabiogen for Pharmaceutical Investments and Chemicals","115.00","1 single use vial/ 100 ml ;","Solution for I.V. infusion in single use vial",0,"38390","Analgesics"],["Endemyceva","CLINDAMYCIN 300 mg ;","PHARCO B INTERNATIONAL","20.00","1 Box/ 1 Ampoule/ 2 ml ;","Solution for I.M Injection/I.V Infusion",0,"35386","Antibiotics"],["STAVROGESIC 1000 mg","PARACETAMOL 1000 mg ;","Kirovest Pharmaceuticals","7.50","1 Sachet ;","powder for oral solution in sachets",0,"38673","Analgesics"],["Epizithro®","AZITHROMYCIN 10 mg ;","Egyptian International Pharmaceutical Industries Company (EIPICO)","23.50","1 Bottle/ 2.5 ml ;","Ophthalmic Solution",0,"36630","Antibiotics"],["Sigmafemol","IBUPROFEN 200.000 mg ; PARACETAMOL 325.000 mg ;","SIGMA PHARMACEUTICAL INDUSTRIES","23.00","1 Pack/ 1 Strip/ 10 Tablet ;","Dispersible Tablet",0,"37022","Analgesics"],["FLAVICEF 100mg/5ml","CEFIXIME 100.000 mg/5ml ;","The Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents &quot;RAMEDA&quot;","43.00","1 Bottle/ 30 ml ;","Powder for Oral Suspension",0,"26069","Antibiotics"],["Stopadol 1000mg","PARACETAMOL 1000 mg ;","Eva Pharma for pharmaceuticals and medical appliances (EVA Pharma)","30.00","1 Strip/ 10 Tablet ;","Tablets",1,"38130","Analgesics"],["Flagellat Forte®","METRONIDAZOLE 500 mg ;","Medical Union Pharmaceuticals (MUP)","15.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37274","Antibiotics"],["Stopadol Cold &amp; Sinus","PARACETAMOL 500 mg ; PSEUDOEPHEDRINE HYDROCHLORIDE 30 mg ;","Eva Pharma for pharmaceuticals and medical appliances (EVA Pharma)","12.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"38306","Analgesics"],["Flagyl®","METRONIDAZOLE 2.5 gm ;","Sanofi Winthrop Industrie, 82 avenue Raspail, 94250 Gentilly.","26.00","1 Bottle/ 100 ml ;","Oral Suspension",0,"19943","Antibiotics"],["TRAMAL","TRAMADOL 50.000 mg ;","GRUNENTHAL-Germany","18.00","1 Pack/ 2 Strip/ 10 Capsules/ 10 Capsules ;","Hard Gelatin Capsules",0,"20870","Analgesics"],["Flavicef 100 mg","CEFIXIME 100 mg ;","The Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents &quot;RAMEDA&quot;","64.00","1 Box/ 1 Strip/ 10 Tablet ;","Chewable Tablets",0,"35890","Antibiotics"],["Tramacet","TRAMADOL 37.5 mg ; Acetaminophen 325 mg ;","Advocure Pharmaceuticals","16.50","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"24859","Analgesics"],["Flavicef 150 mg","CEFIXIME 150 mg ;","The Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents &quot;RAMEDA&quot;","89.00","1 Pack/ 1 Strip/ 10 Tablet ;","Chewable Tablets",0,"35891","Antibiotics"],["Tramadol","TRAMADOL 50 mg ;","Memphis for pharmaceuticals and chemical industries","24.00","1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"20125","Analgesics"],["Flavicef 200 mg","CEFIXIME 200 mg ;","The Tenth of Ramadan for Pharmaceutical Industries and Diagnostic Reagents &quot;RAMEDA&quot;","104.00","1 Pack/ 1 Strip/ 10 Tablet ;","Chewable Tablets",0,"35892","Antibiotics"],["Tramal","TRAMADOL HCL 100 mg ;","STADAPHARM GmbH, Stadastrabe 2-18 61118 Bad Vilbel","9.00","1 Box/ 3 Ampoule ;","Solution For I.M., S.C. or Slow IV injection",0,"20775","Analgesics"],["Floxolexgap","LEVOFLOXACIN 2.5 mg ;","Global Advanced Pharmaceuticals (GAP)","11.50","1 Strip/ 5 Single Dose Units/ 0.5 ml ;","Ophthalmic solution single dose unit",0,"37594","Antibiotics"],["ULTRADOL","TRAMADOL HCL 150.000 mg ;","Eva Pharma for pharmaceuticals and medical appliances (EVA Pharma)","16.00","1 Strip/ 6 Tablet ;","Tablets",0,"20861","Analgesics"],["Fondaclav","Amoxicillin trihydrate 459.155 mg ; Potasium clavulanate 67.90 mg ;","Gypto Pharma For Pharmaceutical Manufacturing and Trading- GYPTO","78.00","1 Pack/ 1 Bottle/ 75 ml ;","Powder for Oral Suspension",0,"37214","Antibiotics"],["Ultradol injection","TRAMADOL 100.000 mg ;","Eva Pharma for pharmaceuticals and medical appliances (EVA Pharma)","8.50","1 Ampoule/ 2 ml ;","Ampoule",0,"20860","Analgesics"],["Fortum 1 gm","CEFTAZIDIME 1.000 gm ;","GLAXISMITHKLINE","106.00","1 Pack/ 1 Vial ;","Powder for deep I.M injection and I.V. injection or infusion",0,"25002","Antibiotics"],["VOLTAREN","DICLOFENAC SODIUM 100.000 mg ;","Novartis Pharma Schweiz, AG - 6343 Risch, Switzerland Subsidiary of Novartis Parma AG ,Basel","27.00","1 Strip/ 5 Suppository ;","Rectal Suppositories",1,"22381","Analgesics"],["HEBIXIME 400mg caps.","CEFIXIME 400.000 mg ;","Shifa Medical Products (Simco)","88.00","1 Pack/ 5 Capsules ;","Hard Gelatin Capsules",0,"24508","Antibiotics"],["Vantomor","DICLOFENAC POTASSIUM 50 mg ;","hygint pharmaceuticals","5.50","1 Sachet ;","Powder for oral solution",0,"38147","Analgesics"],["Hazolexir","AZITHROMYCIN 500.000000 mg/vial ;","elixir pharma","75.00","1 Vial ;","Lyophilized Powder for Reconstitution for I.V Infusion",0,"37056","Antibiotics"],["baskinta 100 mg","KETOPROFEN 100 mg ;","SUECAL PHARMACEUTICAL INDUSTRIES","22.00","1 Strip/ 10 Capsules ;","Soft Gelatin Capsule",0,"27704","Analgesics"],["Hebixime 100mg/5ml Dry Powder for Oral Suspension","CEFIXIME 100.000 mg/5ml ;","Shifa Medical Products (Simco)","43.00","1 Bottle/ 30 ml ;","Powder for Oral Suspension",0,"25355","Antibiotics"],["juspoled 200mg/5ml","IBUPROFEN 200 mg ;","SEA PHARM PHARMACEUTICALS","40.00","1 Bottle/ 120 ml ;","Oral Suspension",0,"37697","Analgesics"],["Heli-cure 500/20/500 Mg","CLARITHROMYCIN 500 mg ; OMEPRAZOLE 20 mg ; TINIDAZOLE 500 mg ;","EGYPHAR","240.00","1 Pack/ 2 Strip/ 7 Tablet ;","Enteric Coated Tablet",0,"35833","Antibiotics"],["Hycyanaro 1.5 %","Azithromycin dihydrate 15 mg ;","Talent Pharma Group For Pharmaceuticals","82.00","1 Bottle/ 5 ml ;","sterile ophthalmic solution",0,"36463","Antibiotics"],["Innoviamycin","CLARITHROMYCIN 500 mg ;","innovia pharma","68.50","1 Box/ 1 Vial ;","Powder for Reconstitution for I.V. infusion",0,"35570","Antibiotics"],["Keflex 250mg/5ml","CEPHALEXIN 250.000 mg/5ml ;","Hikma Pharmaceuticals industries","26.50","1 Bottle/ 100 ml ;","Powder for Oral Suspension",0,"23667","Antibiotics"],["Keflex 500 mg","CEPHALEXIN 500 mg ;","Hikma Pharmaceuticals industries","58.00","1 Pack/ 1 Blister/ 12 Tablet ;","Film Coated Tablets",0,"19388","Antibiotics"],["Klacid®","CLARITHROMYCIN 739.5 mg ;","Viatris Healthcare GmbH L&#252;tticher StraBe 5,53842 Troisdorf","127.00","1 Pack/ 1 Vial ;","Lyophilized powder for I.V infusion",0,"1103","Antibiotics"],["Lanclaramox","AMOXICILLIN 500 mg ; CLARITHROMYCIN 500 mg ; LANSOPRAZOLE 30 mg ;","pure pharmaceutical","147.00","1 Pack/ 2 Strip - / 10 Capsules - / 1 Strip - / 10 Capsules - / 1 Strip - / 10 Tablet - ;","Hard gelatin capsules +Film coated tablets+ Delayed release hard gelatin capsule",0,"38393","Antibiotics"],["Lansomycin","LANSOPRAZOLE 30.000 mg ; AMOXICILLIN 500.000 mg ; CLARITHROMYCIN 500.000 mg ;","AL HADIDI PHARMA-EGYPT","295.00","1 Pack/ 2 Strip - / 7 Capsules - / 4 Strip - / 7 Capsules - / 2 Strip - / 7 Tablet - ;","Tablet &amp; Capsule",0,"31317","Antibiotics"],["Larithrocin","CLARITHROMYCIN 500 mg ;","GLOBAL PHARMACEUTICAL INDUSTRIES","47.75","1 Vial ;","Lyophilized Powder For Solution For I.V Infusion",0,"31939","Antibiotics"],["Lequinocin 500 mg","LEVOFLOXACIN 500 mg ;","Penta Pharma Egypt","64.50","1 Pack/ 1 Strip/ 5 Tablet ;","Film Coated Tablets",0,"37652","Antibiotics"],["Lequinocin 750 mg","LEVOFLOXACIN 750 mg ;","Penta Pharma Egypt","66.50","1 Pack/ 1 Strip/ 5 Tablet ;","Film Coated Tablets",0,"37653","Antibiotics"],["Levoflotanet","LEVOFLOXACIN 750 mg ;","TRISTAR MEDICAL GROUP","102.00","1 Pack/ 1 Strip/ 5 Tablet ;","Film Coated Tablets",0,"37136","Antibiotics"],["Levoflotanet 5 mg/ ml","LEVOFLOXACIN 500 mg ;","TRISTAR MEDICAL GROUP","60.00","1 Single dose vial/ 100 ml ;","Solution for I.V. infusion in single use vial",0,"38445","Antibiotics"],["Levoflotanet 5mg/ml","LEVOFLOXACIN 5.000000 mg/ml ;","TRISTAR MEDICAL GROUP","102.00","1 Pack/ 1 Container/ 150 ml ;","Solution For I.V Infusion",0,"37182","Antibiotics"],["Levofoxat 500 mg","LEVOFLOXACIN 500 mg ;","International advanced pharmaceutical industries (INAD pharma)","45.00","1 Box/ 1 Strip/ 5 Tablet ;","Film Coated Tablets",0,"36441","Antibiotics"],["Levoglasby","LEVOFLOXACIN 500 mg ;","Glasby Pharma","93.00","1 Pack/ 1 Strip/ 5 Tablet ;","Film Coated Tablets",0,"37437","Antibiotics"],["Levokenacin","LEVOFLOXACIN 500 mg ;","PHARMACARE EGYPT FOR TRADING AGENCY","86.00","1 Box/ 1 Strip/ 5 Tablet ;","Film Coated Tablets",0,"36562","Antibiotics"],["Levoverroes 500 mg","LEVOFLOXACIN 500 mg ;","Averroes Pharma for Pharmaceutical Industries","125.00","1 Pack/ 1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"37938","Antibiotics"],["Levoverroes 750 mg","LEVOFLOXACIN 750 mg ;","Averroes Pharma for Pharmaceutical Industries","134.00","1 Pack/ 1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"37939","Antibiotics"],["Mediclave 642.9 mg","AMOXICILLIN 600 mg ; CLAVULANIC ACID 42.9 mg ;","vercure","107.00","1 Bottle/ 100 ml ;","Powder for Oral Suspension",0,"37649","Antibiotics"],["Megamox ES","Amoxicillin trihydrate 642 mg ; CLAVULANIC ACID 42.900000 mg/5ml ;","Jazeera pharmaceutical industries , industry zone -2 , Al - Riyadh , P.O.Box 106229 RiyadH 11666-SAUDI ARABIA","107.00","1 Box/ 1 Bottle/ 100 ml ;","Powder for Oral Suspension",0,"35558","Antibiotics"],["Merotriaxone","CEFTRIAXONE 1 gm ;","BioMax Pharm","50.50","1 Pack/ 1 Vial ;","Powder for Solution for I.M injection",0,"37990","Antibiotics"],["Metroglobacin 125mg/750000 IU","METRONIDAZOLE 125 mg ; SPIRAMYCIN 750000 I.U. ;","global tech","14.50","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"38075","Antibiotics"],["Metroglobacin 250mg/1.5 MIU","METRONIDAZOLE 250 mg ; SPIRAMYCIN 1.5 M.I.U. ;","global tech","24.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"38074","Antibiotics"],["Metropurazole","METRONIDAZOLE 0.750 gm ;","Dolls pharma for medicine, cosmetic product and dietary supplement (CAREVUE)","19.00","1 Tube/ 30 Gm ;","Topical Cream",0,"37552","Antibiotics"],["Napozithron 600 mg","AZITHROMYCIN 600 mg ;","the national company NAPCO PHARMA for pharmaceutical industries","63.00","1 Pack/ 1 Strip/ 3 Tablet ;","Film Coated Tablets",0,"36196","Antibiotics"],["New-Clav 375mg","AMOXICILLIN 250 mg ; CLAVULANIC ACID 125 mg ;","AL ANDALOUS FOR PHARMACEUTICAL INDUSTRIES","64.00","1 Pack/ 2 Strip/ 7 Tablet ;","Dispersible Tablet",0,"35098","Antibiotics"],["New-Clav 625 mg","AMOXICILLIN 500 mg ; CLAVULANIC ACID 125 mg ;","AL ANDALOUS FOR PHARMACEUTICAL INDUSTRIES","79.00","1 Pack/ 2 Strip/ 7 Tablet ;","Dispersible Tablet",0,"35099","Antibiotics"],["Optilevoxin","DEXAMETHASONE 1 mg ; LEVOFLOXACIN 5 mg ;","Medical Union Pharmaceuticals (MUP)","20.00","1 Bottle/ 5 ml ;","Ophthalmic Solution",0,"38228","Antibiotics"],["Oracef Suspension","CEFIXIME 100.000 mg/5ml ;","Medical Union Pharmaceuticals (MUP)","58.00","1 Bottle/ 60 ml ;","Powder for Oral Suspension",0,"21523","Antibiotics"],["Peptic Care","OMEPRAZOLE 20 mg ; CLARITHROMYCIN 500 mg ; TINIDAZOLE 500 mg ;","Multicare Egypt for Pharmaceutical Industries","115.00","1 Strip/ 7 Tablet ;","Enteric Coated Tablet",0,"37448","Antibiotics"],["Pexametro","METRONIDAZOLE 65 mg ;","pharma experts","4.00","1 Prefilled Applicator/ 5 Gm ;","Vaginal Gel",0,"37872","Antibiotics"],["Plaxiclav","Amoxicillin trihydrate 688.73 mg ; Potasium clavulanate 51.105 mg ;","Misr Company for Pharmaceuticals","101.00","1 Box/ 1 Bottle/ 80 ml ;","Powder for Oral Suspension",0,"37160","Antibiotics"],["Queenciprozole","CIPROFLOXACIN 500 mg ; TINIDAZOLE 600 mg ;","Queen Pharm International","124.00","1 Box/ 2 blisters/ 10 Tablet ;","Film Coated Tablets",0,"35034","Antibiotics"],["Rotacefagen 1000 mg","CEFTRIAXONE 1000 mg ;","Rotabiogen for Pharmaceutical Investments and Chemicals","56.00","1 Box/ 1 Vial ;","Sterile powder for reconstitution for solution for slow I.V. injection or infusion",0,"38554","Antibiotics"],["Rotacefagen 500 mg","CEFTRIAXONE 500 mg ;","Rotabiogen for Pharmaceutical Investments and Chemicals","46.00","1 Box/ 1 Vial ;","Sterile powder for reconstitution for solution for slow I.V. injection or infusion",0,"38555","Antibiotics"],["Rotacefagen 500mg","CEFTRIAXONE 500 mg ;","Rotabiogen for Pharmaceutical Investments and Chemicals","46.00","1 Pack/ 1 Vial ;","Powder for Solution for I.M injection",0,"38530","Antibiotics"],["Royafloxacin 750 mg","Levofloxacin Hemihydate 768.67 mg ;","Sato Pharma","66.00","1 Pack/ 1 Strip/ 5 Tablet ;","Film Coated Tablets",0,"37379","Antibiotics"],["Spectrabact 1 g","AMOXICILLIN 875 mg ; CLAVULANIC ACID 125 mg ;","EVAPHARMA for pharmaceutical industries (EVAPHARMA)","54.00","1 Box/ 1 Strip/ 7 Tablet ;","Film Coated Tablets",0,"37571","Antibiotics"],["Spectrabact 625 mg","AMOXICILLIN 500 mg ; CLAVULANIC ACID 125 mg ;","EVAPHARMA for pharmaceutical industries (EVAPHARMA)","70.50","1 Box/ 1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"37572","Antibiotics"],["Tabocine","Doxycycline Anhydrous 100 mg ;","TABUK PHARMACEUTICAL MANUFACTURING COMPANY-KSA","46.00","1 Pack/ 1 Strip/ 10 Capsules ;","Hard Gelatin Capsules",0,"23101","Antibiotics"],["Tavanic®","LEVOFLOXACIN 500 mg ;","Sanofi-Aventis Deutschland GmbH Br&#252;ningstrasse 50 D-65926 Frankfurt am Main","305.00","1 Pack/ 1 Vial/ 100 ml ;","Solution for Infusion",0,"20364","Antibiotics"],["Tretinomaka","CLINDAMYCIN 10 mg ; TRETINOIN 0.25 mg ;","EGYPHAR","26.00","1 Tube/ 30 Gm ;","Topical Gel",0,"38377","Antibiotics"],["Triamerican 1 gm","CEFTRIAXONE 1 gm ;","PAXAL PHARMACEUTICAL","56.00","1 Box/ 1 Vial ;","Powder for solution for I.V.  Injection or infusion",0,"37202","Antibiotics"],["Trigastcare","BISMUTH SUBCITRATE POTASSIUM 140 mg ; METRONIDAZOLE 125 mg ; TETRACYCLINE HYDROCHLORIDE 125 mg ;","Multicare Egypt for Pharmaceutical Industries","651.00","1 Jar/ 120 Capsules ;","Hard Gelatin Capsules",0,"36669","Antibiotics"],["Trio-gast","CLARITHROMYCIN 500.000 mg ; LANSOPRAZOLE 30.000 mg ; AMOXICILLIN 500.000 mg ;","Arab Company for Medical products(Arabcomed)","150.00","1 Box/ 7 Bag/ 2 Strip - / 1 Strip/ 2 Capsules/ 2 Tablet - / 1 Strip/ 4 Capsules - ;","Tablet and Hard Gelatin Capsule",0,"34628","Antibiotics"],["Tronidalin","METRONIDAZOLE 65.000 mg/5gm ;","Global Napi Pharmaceuticals (GNP)","19.00","1 Pack/ 1 Tube/ 15 Gm ;","Vaginal Gel",0,"37109","Antibiotics"],["UNASYN 1.5gm IM/IV","AMPICILLIN 1.000 gm ; SULBACTAM 0.500 gm ;","Pfizer Inc.66 Hudson Boulevard East,New York, NY 10001","40.00","1 Pack/ 1 Vial ;","Powder for injection",0,"24024","Antibiotics"],["Unispira-M","METRONIDAZOLE 250 mg ; SPIRAMYCIN 1.5 M.I.U. ;","Universal Pharmaceutical Industries (Unipharma)","10.00","1 Strip/ 10 Tablet ;","Film Coated Tablets",0,"36639","Antibiotics"],["VIODRILNEX","CEFIXIME 100.000 mg ;","Hochster Pharmaceutical Industries","43.00","1 Pack/ 1 Bottle/ 30 ml ;","Powder for Oral Suspension",0,"28251","Antibiotics"],["Vibramycin","DOXYCYCLINE 100 mg ;","Pfizer Limited","65.00","1 Pack/ 2 Blister/ 5 Capsules ;","Hard Gelatin Capsules",0,"18050","Antibiotics"],["Wadiceftriox 1gm","CEFTRIAXONE 1000 mg ;","Wadi El Neel Benta For Pharmaceuticals and Medical Devices","33.00","1 Box/ 1 Vial ;","Powder for Solution for I.M injection",0,"37105","Antibiotics"],["Wadiceftriox 500mg","CEFTRIAXONE 500 mg ;","Wadi El Neel Benta For Pharmaceuticals and Medical Devices","26.00","1 Pack/ 1 glass vial with rubber ;","Powder for solution for I.V.  Injection or infusion",0,"36998","Antibiotics"],["Westarocin","AZITHROMYCIN 250 mg ;","Western Pharmaceutical Industries","16.50","1 Box/ 1 Strip/ 6 Tablet ;","Dispersible Tablet",0,"38089","Antibiotics"],["Wideprex","CEFIXIME 400.000000 mg ;","BioMed For Pharmaceutical Industries (BIOMED)","104.00","1 Pack/ 1 Strip/ 5 Capsules ;","Hard Gelatin Capsules",0,"35830","Antibiotics"],["Xyclindo","CLINDAMYCIN 1 gm ;","Minapharm company for pharmaceuticals &amp;chemical industries","113.00","1 Pack/ 100 Gm ;","Topical Aerosol Foam",0,"34451","Antibiotics"],["Zithreatex","AZITHROMYCIN 500 mg ;","FUTURE PHARMACEUTICAL INDUSTRIES","37.00","1 Pack/ 1 Strip/ 3 Tablet ;","Film Coated Tablets",0,"37976","Antibiotics"],["Zithrocop","AZITHROMYCIN 600.000000 mg ;","Copad Egypt for trade and pharmaceutical industries (copad pharma )","63.00","1 Pack/ 1 Strip/ 3 Tablet ;","Film Coated Tablets",0,"38043","Antibiotics"],["Zithroglasby","AZITHROMYCIN 500 mg ;","Glasby Pharma","63.00","1 Box/ 1 Strip/ 3 Capsules ;","Hard Gelatin Capsules",0,"38471","Antibiotics"],["Zithromax","AZITHROMYCIN 500 mg ;","Pfizer Italia s.r.l, Via Isonzo, 71-04100 Latina","160.00","1 Pack/ 1 Strip/ 3 Tablet ;","Film Coated Tablets",0,"34464","Antibiotics"],["biocefixim 100 mg/5 ml","CEFIXIME 100 mg ;","Badr pharma for pharmaceutical industries","43.00","1 Box/ 1 Bottle/ 30 ml ;","dry powder for oral suspension",0,"33492","Antibiotics"],["epcifixime","CEFIXIME 100.000 mg/5ml ;","Skiva for Pharmaceutical Industries","48.50","1 Box/ 1 Bottle/ 100 ml ;","Powder for Oral Suspension",0,"28569","Antibiotics"]]}</script>
+<script>
+/*==ENGINE_START==*/
+"use strict";
+
+function toNumber(v){
+  if (typeof v === "number") return isFinite(v) ? v : 0;
+  if (v === null || v === undefined) return 0;
+  var s = String(v).trim();
+  if (!s) return 0;
+  s = s.replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+       .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); })
+       .replace(/\u066B/g, ".").replace(/\u066C/g, "")
+       .replace(/[,\s]/g, "");
+  var n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function nonNeg(n){ return n > 0 ? n : 0; }
+function round2(n){ return Math.round((n + Number.EPSILON) * 100) / 100; }
+function uid(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function newItem(over){
+  var it = { id: uid(), name: "", qty: 1, price: "", discMode: "pct", disc: 0, bonus: 0 };
+  if (over) for (var k in over) it[k] = over[k];
+  return it;
+}
+function defaultDiscount(){
+  return { invoice: { mode: "pct", value: 0 }, cash: { mode: "pct", value: 0 }, target: { mode: "pct", value: 0 } };
+}
+function defaultState(){
+  return {
+    v: 2,
+    items: [ newItem() ],
+    inv: {
+      invoice: { mode: "pct", value: 0 },
+      cash: { mode: "pct", value: 0 },
+      target: { mode: "pct", value: 0 },
+      stack: "seq",
+      vat: "off",
+      vatRate: 14
+    },
+    defaults: { disc: 0 },
+    priceList: []
+  };
+}
+
+/* خصم صنف واحد + أرقامه */
+function computeItem(it){
+  it = it || {};
+  var qty = nonNeg(toNumber(it.qty));
+  var price = nonNeg(toNumber(it.price));
+  var linePublic = qty * price;
+  var mode = it.discMode === "egp" ? "egp" : "pct";
+  var raw = nonNeg(toNumber(it.disc));
+  var phDisc = mode === "egp"
+    ? Math.min(raw, linePublic)
+    : linePublic * Math.min(raw, 100) / 100;
+  var afterPh = linePublic - phDisc;
+  var unitCost = qty > 0 ? afterPh / qty : (mode === "egp" ? nonNeg(price - raw) : price * (1 - Math.min(raw, 100) / 100));
+  var bonus = nonNeg(toNumber(it.bonus));
+  return {
+    qty: qty,
+    price: price,
+    linePublic: linePublic,
+    phDisc: phDisc,
+    phPct: linePublic > 0 ? (phDisc / linePublic) * 100 : 0,
+    afterPh: afterPh,
+    unitCost: unitCost,
+    bonus: bonus,
+    bonusCost: bonus * unitCost,
+    bonusPublic: bonus * price,
+    units: qty + bonus
+  };
+}
+
+/* إجمالي الفاتورة */
+function computeInvoice(state){
+  state = state || {};
+  var items = (state.items || []).map(computeItem);
+  var G = 0, Dph = 0, bonusCost = 0, bonusPublic = 0, units = 0, bonusUnits = 0;
+  for (var i = 0; i < items.length; i++){
+    G += items[i].linePublic;
+    Dph += items[i].phDisc;
+    bonusCost += items[i].bonusCost;
+    bonusPublic += items[i].bonusPublic;
+    units += items[i].units;
+    bonusUnits += items[i].bonus;
+  }
+  var B = G - Dph;
+
+  var inv = state.inv || {};
+  var list = [
+    { key: "invoice", d: inv.invoice || { mode: "pct", value: 0 } },
+    { key: "cash",    d: inv.cash    || { mode: "pct", value: 0 } },
+    { key: "target",  d: inv.target  || { mode: "pct", value: 0 } }
+  ];
+  var stack = inv.stack === "add" ? "add" : "seq";
+  var amounts = { invoice: 0, cash: 0, target: 0 };
+  var net = B;
+
+  if (stack === "add"){
+    var pctSum = 0, egpSum = 0;
+    for (var j = 0; j < list.length; j++){
+      var d = list[j].d;
+      if (d.mode === "egp") egpSum += nonNeg(toNumber(d.value));
+      else pctSum += Math.min(nonNeg(toNumber(d.value)), 100);
+    }
+    var pctCap = Math.min(pctSum, 100);
+    var afterPct = B * (1 - pctCap / 100);
+    var pctValue = B - afterPct;
+    var scale = pctSum > 100 && pctSum > 0 ? (pctCap / pctSum) : 1;
+    for (var k = 0; k < list.length; k++){
+      var dd = list[k].d;
+      amounts[list[k].key] = dd.mode === "egp" ? 0 : (B * Math.min(nonNeg(toNumber(dd.value)), 100) / 100) * scale;
+    }
+    var egpCap = Math.min(egpSum, afterPct);
+    var egpScale = egpSum > 0 ? egpCap / egpSum : 1;
+    for (var m = 0; m < list.length; m++){
+      var de = list[m].d;
+      if (de.mode === "egp") amounts[list[m].key] = nonNeg(toNumber(de.value)) * egpScale;
+    }
+    net = afterPct - egpCap;
+  } else {
+    var run = B;
+    for (var n = 0; n < list.length; n++){
+      var dn = list[n].d;
+      var val = dn.mode === "egp"
+        ? Math.min(nonNeg(toNumber(dn.value)), run)
+        : run * Math.min(nonNeg(toNumber(dn.value)), 100) / 100;
+      run -= val;
+      amounts[list[n].key] = val;
+    }
+    net = run;
+  }
+
+  var vatMode = inv.vat === "add" || inv.vat === "incl" ? inv.vat : "off";
+  var vatRate = nonNeg(toNumber(inv.vatRate === undefined || inv.vatRate === null || inv.vatRate === "" ? 14 : inv.vatRate));
+  var vat = 0, vatInside = 0, payable = net;
+  if (vatMode === "add"){
+    vat = net * vatRate / 100;
+    payable = net + vat;
+  } else if (vatMode === "incl"){
+    vatInside = vatRate > 0 ? G * vatRate / (100 + vatRate) : 0;
+    payable = net;
+  }
+
+  var totalDisc = G - net;
+  var profit = G - net;
+
+  return {
+    items: items,
+    gross: G,
+    phDisc: Dph,
+    phPct: G > 0 ? Dph / G * 100 : 0,
+    base: B,
+    discInvoice: amounts.invoice,
+    discCash: amounts.cash,
+    discTarget: amounts.target,
+    otherDisc: B - net,
+    totalDisc: totalDisc,
+    totalDiscPct: G > 0 ? totalDisc / G * 100 : 0,
+    net: net,
+    vatMode: vatMode,
+    vatRate: vatRate,
+    vat: vat,
+    vatInside: vatInside,
+    payable: payable,
+    profit: profit,
+    profitPct: G > 0 ? profit / G * 100 : 0,
+    bonusUnits: bonusUnits,
+    bonusCost: bonusCost,
+    bonusPublic: bonusPublic,
+    units: units,
+    count: items.length
+  };
+}
+
+function money(n){
+  var v = round2(n);
+  return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function pctText(n, digits){
+  var d = digits === undefined ? 1 : digits;
+  return round2(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: d }) + "%";
+}
+/*==ENGINE_END==*/
+</script>
+
+<script>
+/*==UI_START==*/
+(function(){
+  var KEY = "pharma_invoice_v1";
+  var state = defaultState();
+  var storageOK = true;
+  var DRUG = { date: "", rows: [] };
+  (function(){
+    try {
+      var el = document.getElementById("drug-data");
+      if (el){ var d = JSON.parse(el.textContent); if (d && d.rows && d.rows.length) DRUG = d; }
+    } catch (e){}
+  })();
+  function dateText(iso){
+    var p = String(iso || "").split("-");
+    return p.length === 3 ? (p[2] + "/" + p[1] + "/" + p[0]) : String(iso || "");
+  }
+  var DRUG_DATE = dateText(DRUG.date);
+  function normAr(v){
+    return String(v === null || v === undefined ? "" : v)
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A").replace(/\u0626/g, "\u064A").replace(/\u0624/g, "\u0648")
+      .replace(/\u0629/g, "\u0647")
+      .toLowerCase().trim();
+  }
+
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s){
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  /* ---------- storage ---------- */
+  function normalize(s){
+    var d = defaultState();
+    if (!s || typeof s !== "object") return d;
+    var out = defaultState();
+    out.items = Array.isArray(s.items) ? s.items.map(function(it){
+      var n = newItem();
+      n.id = (it && it.id) || uid();
+      n.name = (it && it.name) || "";
+      n.qty = it && it.qty !== undefined ? it.qty : 1;
+      n.price = it && it.price !== undefined ? it.price : "";
+      n.discMode = it && it.discMode === "egp" ? "egp" : "pct";
+      n.disc = it && it.disc !== undefined ? it.disc : 0;
+      n.bonus = it && it.bonus !== undefined ? it.bonus : 0;
+      return n;
+    }) : d.items;
+    var inv = s.inv || {};
+    ["invoice", "cash", "target"].forEach(function(k){
+      var src = inv[k] || {};
+      out.inv[k] = { mode: src.mode === "egp" ? "egp" : "pct", value: src.value !== undefined ? src.value : 0 };
+    });
+    /* النسخة ١ كانت بتحفظ «مجمّعة» كافتراضي، فبنرحّل البيانات القديمة للمتتابعة */
+    out.inv.stack = (s.v === 2 && inv.stack === "add") ? "add" : "seq";
+    out.v = 2;
+    out.inv.vat = (inv.vat === "add" || inv.vat === "incl") ? inv.vat : "off";
+    out.inv.vatRate = inv.vatRate !== undefined && inv.vatRate !== null && inv.vatRate !== "" ? inv.vatRate : 14;
+    out.defaults = { disc: (s.defaults && s.defaults.disc) || 0 };
+    out.priceList = Array.isArray(s.priceList) ? s.priceList : [];
+    return out;
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      return normalize(JSON.parse(raw));
+    } catch (e){ return null; }
+  }
+  function save(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      flashSaved();
+    } catch (e){
+      storageOK = false;
+      $("#storage-banner").classList.add("show");
+    }
+  }
+  var saveTimer = null, savedTimer = null;
+  function saveSoon(){
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 250);
+  }
+  function flashSaved(){
+    var p = $("#saved-pill");
+    p.textContent = "تم الحفظ ✓";
+    p.style.color = "var(--good)";
+    if (savedTimer) clearTimeout(savedTimer);
+    savedTimer = setTimeout(function(){ p.textContent = "محفوظ على جهازك"; p.style.color = ""; }, 1400);
+  }
+
+  /* ---------- items rendering ---------- */
+  function segHTML(id, mode){
+    return '<span class="seg" data-for="' + id + '">' +
+      '<button type="button" data-mode="pct" class="' + (mode === "pct" ? "on" : "") + '">%</button>' +
+      '<button type="button" data-mode="egp" class="' + (mode === "egp" ? "on" : "") + '">ج.م</button>' +
+      '</span>';
+  }
+  function cardHTML(it, i){
+    return '<article class="card item" data-id="' + it.id + '">' +
+      '<div class="item-head">' +
+        '<span class="idx">' + (i + 1) + '</span>' +
+        '<input type="text" data-f="name" value="' + esc(it.name) + '" placeholder="اسم الصنف" autocomplete="off" aria-label="اسم الصنف" />' +
+        '<button class="icon-btn" type="button" data-act="del" aria-label="مسح الصنف" title="مسح الصنف">✕</button>' +
+      '</div>' +
+      '<div class="grid2">' +
+        '<div class="field"><span class="lbl">الكمية</span>' +
+          '<input type="number" data-f="qty" inputmode="decimal" min="0" step="any" value="' + esc(it.qty) + '" aria-label="الكمية" /></div>' +
+        '<div class="field"><span class="lbl">سعر الجمهور (ج.م)</span>' +
+          '<input type="number" data-f="price" inputmode="decimal" min="0" step="any" value="' + esc(it.price) + '" placeholder="0.00" aria-label="سعر الجمهور" /></div>' +
+      '</div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+        '<div class="field"><span class="lbl">خصم الصيدلي</span>' +
+          '<span class="combo">' +
+            '<input type="number" data-f="disc" inputmode="decimal" min="0" step="any" value="' + esc(it.disc) + '" aria-label="خصم الصيدلي" />' +
+            segHTML(it.id, it.discMode) +
+          '</span></div>' +
+        '<div class="field"><span class="lbl">بونص (وحدات مجانية)</span>' +
+          '<input type="number" data-f="bonus" inputmode="decimal" min="0" step="any" value="' + esc(it.bonus) + '" aria-label="بونص" /></div>' +
+      '</div>' +
+      '<div class="stats">' +
+        '<div><span>إجمالي الصنف</span><b data-c="line">0.00</b></div>' +
+        '<div><span>تكلفة الوحدة</span><b data-c="unit">0.00</b></div>' +
+        '<div><span>إجمالي التكلفة</span><b data-c="net">0.00</b></div>' +
+        '<div><span>قيمة البونص</span><b data-c="bonus">0.00</b></div>' +
+      '</div>' +
+    '</article>';
+  }
+  function renderItems(){
+    var host = $("#items");
+    if (!state.items.length){
+      host.innerHTML = '<div class="card empty">مفيش أصناف لسه. اضغط «إضافة صنف» وابدأ.</div>';
+    } else {
+      host.innerHTML = state.items.map(cardHTML).join("");
+    }
+    $("#items-count").textContent = state.items.length;
+    refresh();
+  }
+
+  /* ---------- refresh ---------- */
+  function setText(sel, txt){ var el = $(sel); if (el) el.textContent = txt; }
+
+  function refresh(){
+    var t = computeInvoice(state);
+
+    /* item cells */
+    state.items.forEach(function(it){
+      var card = $('.item[data-id="' + it.id + '"]');
+      if (!card) return;
+      var r = computeItem(it);
+      var c = {
+        line: card.querySelector('[data-c="line"]'),
+        unit: card.querySelector('[data-c="unit"]'),
+        net: card.querySelector('[data-c="net"]'),
+        bonus: card.querySelector('[data-c="bonus"]')
+      };
+      if (c.line) c.line.textContent = money(r.linePublic);
+      if (c.unit) c.unit.textContent = money(r.unitCost);
+      if (c.net) c.net.textContent = money(r.afterPh);
+      if (c.bonus) c.bonus.textContent = money(r.bonusCost);
+    });
+
+    /* summary cards */
+    setText("#s-public", money(t.gross));
+    setText("#s-cost", money(t.net));
+    setText("#s-profit", money(t.profit));
+    setText("#s-profit-pct", pctText(t.profitPct) + " من سعر الجمهور");
+    setText("#s-payable", money(t.payable));
+    setText("#s-payable-note", t.vatMode === "add" ? "ج.م · شامل ضريبة " + pctText(t.vatRate, 2) : "ج.م");
+
+    /* breakdown */
+    setText("#r-public", money(t.gross));
+    setText("#r-ph", money(t.phDisc));
+    setText("#r-ph-pct", "(" + pctText(t.phPct) + ")");
+    setText("#r-after-ph", money(t.base));
+    setText("#r-inv", money(t.discInvoice));
+    setText("#r-cash", money(t.discCash));
+    setText("#r-target", money(t.discTarget));
+    setText("#r-totaldisc", money(t.totalDisc));
+    setText("#r-totaldisc-pct", pctText(t.totalDiscPct));
+    setText("#r-net", money(t.net));
+    setText("#r-vat", t.vatMode === "add" ? money(t.vat) : (t.vatMode === "incl" ? money(t.vatInside) : "0.00"));
+    setText("#r-vat-note", t.vatMode === "add" ? pctText(t.vatRate, 2)
+      : (t.vatMode === "incl" ? "داخل السعر" : "غير مفعّلة"));
+    setText("#r-profit", money(t.profit));
+    setText("#r-profit-pct", pctText(t.profitPct));
+    setText("#r-count", String(t.count));
+    setText("#r-units", String(Math.round(t.units * 100) / 100));
+    setText("#r-bonus-units", String(Math.round(t.bonusUnits * 100) / 100));
+    setText("#r-bonus-cost", money(t.bonusCost));
+    setText("#r-bonus-public", money(t.bonusPublic));
+
+    setText("#bb-total", money(t.payable));
+
+    renderPrint(t);
+  }
+
+  function qtyText(n){
+    return String(Math.round(n * 100) / 100);
+  }
+  function setPrintDate(){
+    var el = $("#ps-date");
+    if (!el) return;
+    el.textContent = new Date().toLocaleString("ar-EG", {
+      year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"
+    });
+  }
+  function renderPrint(t){
+    var tb = $("#ps-tbody");
+    if (!tb) return;
+    var rows = "";
+    for (var i = 0; i < t.items.length; i++){
+      var r = t.items[i], it = state.items[i] || {};
+      var discTxt = it.discMode === "egp"
+        ? money(toNumber(it.disc)) + " ج.م"
+        : (toNumber(it.disc) > 0 ? pctText(toNumber(it.disc), 2) : "—");
+      rows += "<tr>" +
+        "<td>" + (i + 1) + "</td>" +
+        '<td class="nm">' + esc(it.name || "—") + "</td>" +
+        "<td>" + qtyText(r.qty) + "</td>" +
+        "<td>" + money(r.price) + "</td>" +
+        "<td>" + discTxt + "</td>" +
+        "<td>" + money(r.linePublic) + "</td>" +
+        "<td>" + money(r.unitCost) + "</td>" +
+        "<td>" + money(r.afterPh) + "</td>" +
+        "<td>" + (r.bonus > 0 ? qtyText(r.bonus) : "—") + "</td>" +
+        "</tr>";
+    }
+    tb.innerHTML = rows;
+    var vatLabel = t.vatMode === "add" ? "الضريبة " + pctText(t.vatRate, 2)
+      : (t.vatMode === "incl" ? "ضريبة داخل السعر " + pctText(t.vatRate, 2) : "الضريبة");
+    var vatValue = t.vatMode === "add" ? money(t.vat) : (t.vatMode === "incl" ? money(t.vatInside) : "غير مفعّلة");
+    var lines = [
+      ["إجمالي الجمهور", money(t.gross)],
+      ["خصم الصيدلي " + pctText(t.phPct), money(t.phDisc)],
+      ["خصم الفاتورة", money(t.discInvoice)],
+      ["خصم النقدي", money(t.discCash)],
+      ["خصم التارجت", money(t.discTarget)],
+      ["صافي الخصم كله " + pctText(t.totalDiscPct), money(t.totalDisc)],
+      ["صافي بعد كل الخصومات", money(t.net)],
+      [vatLabel, vatValue],
+      ["المطلوب دفعه", money(t.payable)],
+      ["ربح الصيدلي " + pctText(t.profitPct), money(t.profit)],
+      ["البونص (وحدات)", qtyText(t.bonusUnits)],
+      ["قيمة البونص بسعر التكلفة", money(t.bonusCost)]
+    ];
+    $("#ps-sum").innerHTML = lines.map(function(l){
+      var big = l[0] === "المطلوب دفعه" ? ' class="big"' : "";
+      return "<div" + big + "><span>" + l[0] + ":</span><b>" + l[1] + "</b></div>";
+    }).join("");
+  }
+
+  /* ---------- settings sync ---------- */
+  function fillSettings(){
+    ["invoice", "cash", "target"].forEach(function(k){
+      var el = $("#inv-" + k);
+      el.value = state.inv[k].value;
+      $$('.seg[data-for="inv-' + k + '"] button').forEach(function(b){
+        b.classList.toggle("on", b.getAttribute("data-mode") === state.inv[k].mode);
+      });
+    });
+    $("#inv-stack").value = state.inv.stack;
+    $("#inv-vat").value = state.inv.vat;
+    $("#inv-vatrate").value = state.inv.vatRate;
+    $("#default-disc").value = state.defaults.disc;
+  }
+
+  function bindSettings(){
+    ["invoice", "cash", "target"].forEach(function(k){
+      $("#inv-" + k).addEventListener("input", function(){
+        state.inv[k].value = this.value;
+        refresh(); saveSoon();
+      });
+      $$('.seg[data-for="inv-' + k + '"] button').forEach(function(b){
+        b.addEventListener("click", function(){
+          state.inv[k].mode = b.getAttribute("data-mode");
+          $$('.seg[data-for="inv-' + k + '"] button').forEach(function(x){
+            x.classList.toggle("on", x === b);
+          });
+          refresh(); saveSoon();
+        });
+      });
+    });
+    $("#inv-stack").addEventListener("change", function(){ state.inv.stack = this.value; refresh(); saveSoon(); });
+    $("#inv-vat").addEventListener("change", function(){ state.inv.vat = this.value; refresh(); saveSoon(); });
+    $("#inv-vatrate").addEventListener("input", function(){ state.inv.vatRate = this.value; refresh(); saveSoon(); });
+    $("#default-disc").addEventListener("input", function(){ state.defaults.disc = this.value; saveSoon(); });
+
+    $("#apply-all-btn").addEventListener("click", function(){
+      var v = state.defaults.disc;
+      state.items.forEach(function(it){ it.discMode = "pct"; it.disc = v; });
+      renderItems(); save();
+    });
+  }
+
+  /* ---------- items events ---------- */
+  function bindItems(){
+    var host = $("#items");
+    host.addEventListener("input", function(e){
+      var inp = e.target;
+      if (!inp || !inp.getAttribute) return;
+      var f = inp.getAttribute("data-f");
+      if (!f) return;
+      var card = inp.closest(".item");
+      if (!card) return;
+      var id = card.getAttribute("data-id");
+      var it = state.items.filter(function(x){ return x.id === id; })[0];
+      if (!it) return;
+      it[f] = inp.value;
+      refresh(); saveSoon();
+    });
+    host.addEventListener("click", function(e){
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var card = btn.closest(".item");
+      if (!card) return;
+      var id = card.getAttribute("data-id");
+      var idx = -1;
+      state.items.forEach(function(x, i){ if (x.id === id) idx = i; });
+      if (idx < 0) return;
+      var act = btn.getAttribute("data-act");
+      if (act === "del"){
+        var nm = (state.items[idx].name || "").trim();
+        if (nm && !confirm("أمسح الصنف «" + nm + "»؟")) return;
+        state.items.splice(idx, 1);
+        renderItems(); save();
+      } else if (btn.getAttribute("data-mode")){
+        state.items[idx].discMode = btn.getAttribute("data-mode");
+        $$('.seg[data-for="' + id + '"] button', card).forEach(function(x){
+          x.classList.toggle("on", x === btn);
+        });
+        refresh(); saveSoon();
+      }
+    });
+  }
+
+  function addItem(){
+    state.items.push(newItem({ disc: state.defaults.disc }));
+    renderItems(); save();
+    var cards = $$(".item");
+    var last = cards[cards.length - 1];
+    if (last){
+      var inp = last.querySelector('[data-f="name"]');
+      if (inp) inp.focus();
+      last.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  /* ---------- tools ---------- */
+  function bindTools(){
+    $("#bb-add").addEventListener("click", addItem);
+
+    $("#reset-btn").addEventListener("click", function(){
+      if (!confirm("تصفير الفاتورة كلها؟ الخصومات والأصناف هتتمسح.")) return;
+      state = defaultState();
+      fillSettings(); renderItems(); save();
+    });
+
+    $("#print-btn").addEventListener("click", function(){
+      setPrintDate();
+      window.print();
+    });
+
+    $("#export-btn").addEventListener("click", function(){
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        var d = new Date();
+        a.href = URL.createObjectURL(blob);
+        a.download = "فاتورة-" + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() + ".json";
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      } catch (e){ alert("التصدير مش متاح على المتصفح ده."); }
+    });
+
+    $("#import-btn").addEventListener("click", function(){ $("#import-file").click(); });
+    $("#import-file").addEventListener("change", function(){
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        try {
+          state = normalize(JSON.parse(String(rd.result)));
+          fillSettings(); renderItems(); save();
+        } catch (e){ alert("الملف مش مقروء."); }
+      };
+      rd.readAsText(f);
+      this.value = "";
+    });
+  }
+
+  /* ---------- بحث قائمة الأسعار ---------- */
+  function searchDrugs(q){
+    var tokens = normAr(q).split(/\s+/).filter(Boolean);
+    if (!tokens.length) return [];
+    var hits = [];
+    for (var i = 0; i < DRUG.rows.length; i++){
+      var r = DRUG.rows[i];
+      var nm = normAr(r[0]);
+      var hay = nm + " " + normAr(r[1]);
+      var ok = true;
+      for (var t = 0; t < tokens.length; t++){
+        if (hay.indexOf(tokens[t]) < 0){ ok = false; break; }
+      }
+      if (!ok) continue;
+      var rank = nm.indexOf(tokens[0]) === 0 ? 0 : (nm.indexOf(tokens[0]) > -1 ? 1 : 2);
+      hits.push({ i: i, r: r, rank: rank, nm: r[0].toLowerCase() });
+    }
+    hits.sort(function(a, b){ return a.rank - b.rank || (a.nm < b.nm ? -1 : a.nm > b.nm ? 1 : 0); });
+    return hits;
+  }
+  function renderResults(hits, q){
+    var host = $("#drug-results");
+    if (!host) return;
+    var query = (q || "").trim();
+    if (query.length < 2){ host.innerHTML = ""; return; }
+    if (!hits.length){ host.innerHTML = '<div class="res-empty">مفيش صنف بالاسم ده في القائمة. تقدر تكتبه وتحدد سعره بإيدك تحت.</div>'; return; }
+    var shown = hits.slice(0, 40);
+    var html = shown.map(function(h){
+      var r = h.r;
+      var otc = r[6] === 1 ? '<span class="otc" title="بدون روشتة">OTC</span>' : "";
+      return '<button type="button" class="dres" data-i="' + h.i + '">' +
+        '<span class="dmain">' +
+          '<span class="dname"><span class="nm">' + esc(r[0]) + "</span>" + otc + "</span>" +
+          '<span class="ding">' + esc(r[1]) + "</span>" +
+          '<span class="dmeta">' + esc(r[2]) + (r[4] ? " · " + esc(r[4]) : "") + "</span>" +
+        "</span>" +
+        '<span class="dprice"><b>' + money(toNumber(r[3])) + '</b><span class="cur">ج.م</span>' +
+        "<small>سعر رسمي — آخر تحديث " + DRUG_DATE + "</small></span>" +
+      "</button>";
+    }).join("");
+    if (hits.length > shown.length){
+      html += '<div class="res-more">فيه ' + (hits.length - shown.length) + " نتيجة كمان، كمّل كتابة.</div>";
+    }
+    host.innerHTML = html;
+  }
+  function addDrug(i){
+    var r = DRUG.rows[i];
+    if (!r) return;
+    state.items.push(newItem({ name: r[0], qty: 1, price: r[3], disc: state.defaults.disc }));
+    renderItems(); save();
+    var btn = $('.dres[data-i="' + i + '"]');
+    if (btn){
+      btn.classList.add("added");
+      setTimeout(function(){ btn.classList.remove("added"); }, 1000);
+    }
+    var inp = $("#drug-search");
+    if (inp) inp.focus();
+  }
+  function bindSearch(){
+    var inp = $("#drug-search");
+    if (!inp) return;
+    var timer = null;
+    inp.addEventListener("input", function(){
+      var q = inp.value;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function(){ renderResults(searchDrugs(q), q); }, 80);
+    });
+    var host = $("#drug-results");
+    host.addEventListener("click", function(e){
+      var btn = e.target.closest("button.dres");
+      if (!btn) return;
+      addDrug(parseInt(btn.getAttribute("data-i"), 10));
+    });
+    var hint = $("#search-hint");
+    if (hint && DRUG.rows.length){
+      hint.textContent = DRUG.rows.length + " صنف بسعرهم الرسمي (آخر تحديث " + DRUG_DATE + "). اكتب حرفين من الاسم أو المادة الفعالة، ودوس على النتيجة تتضاف للفاتورة.";
+    }
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    var loaded = load();
+    if (loaded) state = loaded;
+    try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); }
+    catch (e){ storageOK = false; $("#storage-banner").classList.add("show"); }
+    fillSettings();
+    bindSettings(); bindItems(); bindSearch(); bindTools();
+    setPrintDate();
+    renderItems();
+    var pill = $("#saved-pill");
+    pill.textContent = storageOK ? "محفوظ على جهازك" : "مش محفوظ";
+    if (!storageOK) pill.style.color = "var(--danger)";
+
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+/*==UI_END==*/
+</script>
+</body>
+</html>
